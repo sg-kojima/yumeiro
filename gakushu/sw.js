@@ -1,8 +1,8 @@
 // オフライン用。一度ひらくと全部を端末に置き、ネットなしでも動く。CACHE の名前は中身から自動で決まる
-const PRE = 'gakushu-', CACHE = PRE + '822eaabc13';
+const PRE = 'gakushu-', CACHE = PRE + '8a0468060c';
 const FILES = ["./","index.html","manifest.json","css/fonts.css","js/content.js","js/pics.js","js/strokes.js","js/chars.js","js/yomi.js","js/voice.js","js/games.js","js/app.js","css/app.css","css/games.css","fonts/klee-0.woff2","fonts/klee-1.woff2","fonts/maru5-0.woff2","fonts/maru5-1.woff2","fonts/maru7-0.woff2","fonts/maru7-1.woff2","fonts/andika-0.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
 // 録音は大きいので別に置き、中身が変わったときだけ取り直す。取れなくても画面は動く（あとで鳴らすときに取る）
-const VOICE = PRE + 'voice-0826e007', SOUNDS = ["voice/65ac6f25.mp3","voice/4040dd7a.mp3","voice/56a36e8e.mp3","voice/0486057e.mp3","voice/96d6fd6f.mp3","voice/367a6919.mp3","voice/368e069a.mp3","voice/88e4afeb.mp3","voice/cdf0c733.mp3","voice/b9343445.mp3","voice/75691aed.mp3","voice/4ce4ed62.mp3","voice/59d56720.mp3","voice/bd6fb65f.mp3","voice/0b2757fb.mp3","voice/ea2b066f.mp3","voice/9e840b8a.mp3"];
+const VOICE = PRE + 'voice-f397b855', SOUNDS = ["voice/65ac6f25.mp3","voice/4040dd7a.mp3","voice/56a36e8e.mp3","voice/0486057e.mp3","voice/96d6fd6f.mp3","voice/367a6919.mp3","voice/368e069a.mp3","voice/88e4afeb.mp3","voice/cdf0c733.mp3","voice/b9343445.mp3","voice/75691aed.mp3","voice/4ce4ed62.mp3","voice/59d56720.mp3","voice/bd6fb65f.mp3","voice/0b2757fb.mp3","voice/ea2b066f.mp3","voice/9e840b8a.mp3","voice/02900e3f.mp3"];
 // ファイル名は中身から決まるので、前の版で取った録音はそのまま使い、増えた分だけ取る
 const sounds = async () => { const c = await caches.open(VOICE); for (const f of SOUNDS) if (!await c.match(f)) { const old = await caches.match(f); if (old) await c.put(f, old); else await c.add(new Request(f, { cache: 'reload' })); }
   for (const k of await caches.keys()) if (k.startsWith(PRE + 'voice-') && k !== VOICE) await caches.delete(k); };
