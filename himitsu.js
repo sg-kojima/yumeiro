@@ -79,11 +79,11 @@ function hkWobble(pts, amp = 1.3, seed = 1) {
 const hkSym = (half) => [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [120 - x, y])];
 const HK_SHAPE = {
   // ゆきな: ねこみみ・まるい あたま・ちいさな て
-  yukina: hkSym([[60, 30], [72, 30], [80, 24], [87, 16], [93, 16], [96, 27], [96, 40], [100, 52], [101, 65], [97, 77], [93, 83], [99, 87], [100, 94], [93, 96], [93, 106], [86, 113], [72, 115], [60, 115]]),
+  yukina: hkSym([[60, 30], [72, 30], [80, 24], [87, 16], [93, 16], [96, 27], [96, 40], [100, 52], [101, 65], [97, 77], [93, 83], [99, 87], [100, 94], [93, 96], [94, 106], [90, 114], [82, 119], [70, 119], [64, 117], [60, 116]]),
   yukinaEarL: [[30, 38], [27, 26], [29, 20], [34, 21], [40, 28], [35, 34]],
   yukinaEarR: [[90, 38], [93, 26], [91, 20], [86, 21], [80, 28], [85, 34]],
   // モフ: たった ながい みみの うさぎ
-  mofu: hkSym([[60, 36], [67, 35], [71, 22], [74, 9], [80, 4], [86, 8], [86, 22], [82, 35], [91, 44], [97, 56], [98, 70], [94, 80], [100, 86], [100, 94], [93, 95], [95, 105], [89, 112], [74, 115], [60, 115]]),
+  mofu: hkSym([[60, 36], [67, 35], [71, 22], [74, 9], [80, 4], [86, 8], [86, 22], [82, 35], [91, 44], [97, 56], [98, 70], [94, 80], [100, 86], [100, 94], [93, 95], [96, 105], [91, 114], [83, 119], [70, 119], [64, 117], [60, 116]]),
 };
 function hkCharSVG(id, mood = 'normal') {
   const happy = mood === 'happy';
@@ -92,12 +92,12 @@ function hkCharSVG(id, mood = 'normal') {
   const smile = (x, y) => `<path d="M${x - 3.5} ${y + 1} q3.5 -5 7 0" stroke="#3b56a8" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
   const mouth = (x, y) => `<path d="M${x - 5} ${y} q2.5 3.4 5 0 q2.5 3.4 5 0" stroke="#8b5a5a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   const blush = (x, y, c = '#ffb3c7') => `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5.4" fill="${c}" opacity=".55"/>`;
-  const shadow = `<ellipse cx="60" cy="120" rx="34" ry="4.5" fill="rgba(120,100,140,.12)"/>`;
+  const shadow = `<ellipse cx="60" cy="120" rx="32" ry="4" fill="rgba(120,100,140,.12)"/>`;
   if (id === 'yukina') {
     const body = hkWobble(HK_SHAPE.yukina, .3, 1);
     return `<svg class="charsvg" viewBox="0 0 120 124">${shadow}
       <defs><clipPath id="hkcy"><path d="${body}"/></clipPath><radialGradient id="hkgy" cx=".4" cy=".35" r=".75"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#eef3fb"/></radialGradient></defs>
-      <ellipse cx="46" cy="116" rx="9" ry="5" fill="#fff" ${LN}/><ellipse cx="74" cy="116" rx="9" ry="5" fill="#fff" ${LN}/>
+      
       <path d="${body}" fill="url(#hkgy)"/>
       <g clip-path="url(#hkcy)" fill="#a9d3f8"><path d="${hkWobble(HK_SHAPE.yukinaEarL, .9, 2)}"/><path d="${hkWobble(HK_SHAPE.yukinaEarR, .9, 3)}"/>
         <ellipse cx="60" cy="98" rx="12" ry="9" opacity=".8"/></g>
@@ -109,7 +109,7 @@ function hkCharSVG(id, mood = 'normal') {
   const body = hkWobble(HK_SHAPE.mofu, .3, 4);
   return `<svg class="charsvg" viewBox="0 0 120 124">${shadow}
     <defs><radialGradient id="hkgm" cx=".45" cy=".4" r=".75"><stop offset=".6" stop-color="#fffdfa"/><stop offset="1" stop-color="#f6eef0"/></radialGradient></defs>
-    <ellipse cx="46" cy="116" rx="9" ry="5" fill="#fff" ${LN}/><ellipse cx="74" cy="116" rx="9" ry="5" fill="#fff" ${LN}/>
+    
     <path d="${body}" fill="url(#hkgm)"/>
     <path d="M42 30 q-4 -10 -2 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M78 30 q4 -10 2 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
