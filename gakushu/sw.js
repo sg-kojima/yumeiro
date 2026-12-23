@@ -1,8 +1,8 @@
 // オフライン用。一度ひらくと全部を端末に置き、ネットなしでも動く。CACHE の名前は中身から自動で決まる
-const PRE = 'gakushu-', CACHE = PRE + 'c63eecd9b2';
+const PRE = 'gakushu-', CACHE = PRE + '5bcb9ad24c';
 const FILES = ["./","index.html","manifest.json","css/fonts.css","js/content.js","js/pics.js","js/strokes.js","js/chars.js","js/yomi.js","js/voice.js","js/app.js","css/app.css","fonts/klee-0.woff2","fonts/klee-1.woff2","fonts/maru5-0.woff2","fonts/maru5-1.woff2","fonts/maru7-0.woff2","fonts/maru7-1.woff2","fonts/andika-0.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
 // 録音は大きいので別に置き、中身が変わったときだけ取り直す。取れなくても画面は動く（あとで鳴らすときに取る）
-const VOICE = PRE + 'voice-6c908b20', SOUNDS = ["voice/65ac6f25.mp3","voice/4040dd7a.mp3","voice/56a36e8e.mp3","voice/0486057e.mp3","voice/96d6fd6f.mp3","voice/367a6919.mp3","voice/368e069a.mp3","voice/88e4afeb.mp3","voice/cdf0c733.mp3","voice/b9343445.mp3","voice/75691aed.mp3","voice/4ce4ed62.mp3"];
+const VOICE = PRE + 'voice-4bab99b8', SOUNDS = ["voice/65ac6f25.mp3","voice/4040dd7a.mp3","voice/56a36e8e.mp3","voice/0486057e.mp3","voice/96d6fd6f.mp3","voice/367a6919.mp3","voice/368e069a.mp3","voice/88e4afeb.mp3","voice/cdf0c733.mp3","voice/b9343445.mp3","voice/75691aed.mp3","voice/4ce4ed62.mp3","voice/59d56720.mp3"];
 const sounds = async () => { const c = await caches.open(VOICE); for (const f of SOUNDS) if (!await c.match(f)) await c.add(new Request(f, { cache: 'reload' })); };
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // 同じ場所に ゆめいろタウン などのキャッシュもあるので、自分の古い版だけを消す

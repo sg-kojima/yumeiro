@@ -22,7 +22,7 @@ const hana = (() => { // はなまる: うずまき＋花びら
   return `<svg class="hana" viewBox="0 0 200 200" role="img" aria-label="はなまる" fill="none" stroke="#d8352f" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/><path d="${e}"/></svg>`;
 })();
 const FIG = { tri: '<path d="M50 12L92 86H8z"/>', tri2: '<path d="M14 20L88 40L34 90z"/>', sq: '<path d="M16 16H84V84H16z"/>', rect: '<path d="M6 32H94V70H6z"/>', dia: '<path d="M50 6L94 50L50 94L6 50z"/>', cir: '<circle cx="50" cy="50" r="42"/>' };
-const face = c => typeof c === 'string' ? `<span class="k">${esc(c)}</span>` : c.pic ? `<span class="art">${art(c.pic)}</span>` : c.fig ? `<svg class="art" viewBox="0 0 100 100" fill="var(--c)">${FIG[c.fig]}</svg>` : c.en ? `<span class="en">${esc(c.en)}</span>` : `<span class="k">${esc(c.txt)}</span>`;
+const face = c => typeof c === 'string' ? `<span class="k">${esc(c)}</span>` : c.pic ? `<span class="art">${art(c.pic)}</span>` : c.fig ? `<svg class="art" viewBox="0 0 100 100" fill="var(--c)">${FIG[c.fig]}</svg>` : c.en ? `<span class="en">${esc(c.en)}${c.kana ? `<small>${esc(c.kana)}</small>` : ''}</span>` : `<span class="k">${esc(c.txt)}</span>`;
 /* 10のわくに ならべた おはじき。cols は1こずつの種類 a / b / x(とった) / o(から) */
 const beads = s => { const n = s.length, fr = Math.ceil(n / 10), w = fr * 164 - 14; let o = ''; for (let f = 0; f < fr; f++) { o += `<rect x="${f * 164 + 1}" y="1" width="148" height="62" rx="8" fill="#fff" stroke="#b9a35a" stroke-width="2"/>`; for (let i = 0; i < 10; i++) { const c = s[f * 10 + i], x = f * 164 + 17 + (i % 5) * 29, y = 17 + Math.floor(i / 5) * 29; if (c) o += c === 'x' ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#a8a3ae" stroke-width="2.500" stroke-dasharray="4 3"/>` : c === 'o' ? '' : `<circle cx="${x}" cy="${y}" r="11.500" fill="${c === 'a' ? '#2272c3' : '#e8742a'}"/>`; } } return `<svg viewBox="0 0 ${w} 64" width="${w * 1.15}" aria-hidden="true">${o}</svg>`; };
 const tens = n => { const t = Math.floor(n / 10), u = n % 10; let o = '', x = 4; for (let i = 0; i < t; i++, x += 24) { o += `<rect x="${x}" y="4" width="18" height="140" rx="4" fill="#2272c3"/>`; for (let j = 1; j < 10; j++) o += `<path d="M${x} ${4 + j * 14}h18" stroke="#fff" stroke-width="1.500"/>`; } x += 12; for (let j = 0; j < u; j++) o += `<rect x="${x + (j > 4 ? 26 : 0)}" y="${126 - (j % 5) * 22}" width="18" height="18" rx="4" fill="#e8742a"/>`; const w = x + (u > 5 ? 48 : u ? 22 : 0); return `<svg viewBox="0 0 ${w} 148" width="${w * 1.35}" style="max-width:100%;height:auto;flex:none" aria-hidden="true">${o}</svg>`; };
@@ -83,8 +83,9 @@ const misses = () => { const m = new Map(); for (const s of log) for (const x of
 const plan = () => { // きょうの3つ: こくご・さんすう と、日替わりで えいご／せいかつ など
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dn = Math.round(t0 / 864e5), en = subs().map(s => s.id);
   const rest = en.filter(s => s !== 'koku' && s !== 'san'), pick = ['koku', 'san'].filter(s => en.includes(s));
-  for (let i = 0; pick.length < 3 && i < rest.length; i++) pick.push(rest[(dn + i) % rest.length]);
-  return pick.map(sub => { const ls = open().filter(l => l.sub === sub).sort((a, b) => a.term - b.term); const last = id => log.reduce((m, s) => s.l === id && s.at < t0 ? Math.max(m, s.at) : m, 0); return ls.find(l => best(l.id, +t0) < .8) || [...ls].sort((a, b) => last(a.id) - last(b.id))[0]; }).filter(Boolean);
+  const trip = open().filter(l => l.trip >= day()); if (trip.length) rest.sort((a, b) => (b === 'ei') - (a === 'ei')); // 旅行までは えいごを 毎日
+  for (let i = 0; pick.length < 3 && i < rest.length; i++) pick.push(rest[trip.length ? i : (dn + i) % rest.length]);
+  return pick.map(sub => { const ls = (sub === 'ei' && trip.length ? trip : open().filter(l => l.sub === sub)).sort((a, b) => a.term - b.term); const last = id => log.reduce((m, s) => s.l === id && s.at < t0 ? Math.max(m, s.at) : m, 0); return ls.find(l => best(l.id, +t0) < .8) || [...ls].sort((a, b) => last(a.id) - last(b.id))[0]; }).filter(Boolean);
 };
 const doneToday = id => log.some(s => s.l === id && day(s.at) === day());
 
@@ -127,6 +128,13 @@ const KINDS = {
   tens: (l, i) => ({ type: 'num', a: i.n, ask: h2('いくつ あるかな？') + tens(i.n), say: 'いくつ あるかな？ ながい ぼうは 10だよ。', why: `ながい ぼうは 1ぽんで 10。10が ${Math.floor(i.n / 10)}こ と、1が ${i.n % 10}こ。` }),
   clock: (l, i) => { const f = (h, m) => `${h}じ${m === 30 ? 'はん' : m ? m + 'ふん' : ''}`, a = f(i.h, i.m), n = i.h % 12 + 1, pv = (i.h + 10) % 12 + 1; const x = l.id === 'clock-1' ? [f(n, i.m), f(i.h, i.m ? 0 : 30), f(pv, i.m)] : [f(n, i.m), f(i.h, (i.m + 10) % 60 || 5), f(i.h, (i.m + 55) % 60 || 10)]; return pickQ(a, [...new Set(x)].filter(y => y !== a), { ask: clock(i.h, i.m) + h2(l.id === 'clock-1' ? 'なんじ？' : 'なんじ なんぷん？'), say: 'とけいを よもう。なんじ かな？', why: i.m ? `みじかい はりは ${i.h}と ${n}の あいだだから ${i.h}じ。ながい はりは ${i.m / 5}の ところで ${i.m === 30 ? 'はん' : i.m + 'ふん'}。` : `みじかい はりが ${i.h}、ながい はりが 12。` }); },
   story: (l, i) => { const [a, b] = i.e.split(/[+-]/).map(Number), op = i.e.includes('+') ? '+' : '-'; return { type: 'num', a: op === '+' ? a + b : a - b, unit: i.unit, ask: `<div class="art" style="height:min(110px,16vh)">${art(i.pic)}</div><p class="text k">${esc(i.q)}</p><p class="expr s k"><u>?</u> ${i.unit}</p>`, say: i.q, why: `しきは ${a} ${op === '+' ? '＋' : '−'} ${b}。${i.why || (op === '+' ? 'あわせる ときは たしざん。' : 'のこりや ちがいは ひきざん。')}` }; },
+  /* えいごを こえに 出す。say … まねして いう / when … 場面に合う言い方 / reply … きかれて こたえる */
+  talk: (l, i) => {
+    if (i.m === 'say') return { type: 'speak', say: i.en, en: true };
+    const f = x => ({ en: x.en, kana: x.kana }), why = `「${i.en}」は「${i.ja}」だよ。`;
+    if (i.m === 'reply') return pickQ(f(i), i.x, { ask: `<p class="blank en">${esc(i.hear)}<small>${esc(i.hk)}</small></p>` + h2('なんて こたえる？'), say: i.hear, en: true, why, after: i.en });
+    return pickQ(f(i), some(l.items.filter(x => x.m === 'when' && x !== i), 2).map(f), { ask: `<div class="art">${art(i.pic)}</div>` + h2(i.when), say: i.when, why, after: i.en });
+  },
   word: (l, i) => { const f = x => x.pic ? { pic: x.pic } : { txt: x.txt }, w = `「${i.k}」は「${i.ja}」だよ。`; if (Math.random() < .6) return pickQ(f(i), some(l.items.filter(x => x !== i), 3).map(f), { ask: `<p class="expr s en">${i.k}</p>` + h2('どれ かな？'), say: i.k, en: true, why: w }); return pickQ({ en: i.k }, others(l, i, 2).map(en => ({ en })), { ask: (i.pic ? `<div class="art">${art(i.pic)}</div>` : `<p class="expr k">${i.txt}</p>`) + h2('えいごで どれ？'), say: i.k, en: true, mute: true, why: w }); },
   letter: (l, i) => { const lo = i.k.toLowerCase(), hear = canSay(true) && Math.random() < .5; return hear ? pickQ({ en: i.k }, others(l, i, 3).map(en => ({ en })), { ask: h2('きこえた もじは どれ？') + `<button class="sp" data-say aria-label="もういちど きく">${I.say}</button>`, say: i.k, en: true, why: `「${i.k}」だよ。` }) : pickQ({ en: lo }, others(l, i, 3, x => x.k.toLowerCase()).map(en => ({ en })), { ask: `<p class="expr en">${i.k}</p>` + h2('こもじは どれ？'), say: i.k, en: true, why: `「${i.k}」の こもじは「${lo}」。` }); },
 };
@@ -164,7 +172,7 @@ const VIEW = {
   },
   sub() {
     const ls = open().filter(l => l.sub === S.sub), ago = day(Date.now() - 30 * 864e5);
-    app.innerHTML = bar(SUB.get(S.sub).name, S.sub) + `<section class="sheet g" data-s="${S.sub}">${TERM.map((t, i) => { const x = ls.filter(l => l.term === i); return x.length ? `<h2>${t}</h2><div class="list">${x.map(l => `<button class="les k" data-l="${l.id}">${l.since > ago ? '<span class="new">あたらしい</span>' : ''}${esc(l.title)}${mark(l)}</button>`).join('')}</div>` : ''; }).join('')}</section>`;
+    app.innerHTML = bar(SUB.get(S.sub).name, S.sub) + `<section class="sheet g" data-s="${S.sub}">${['シンガポールで はなそう', ...TERM].map((t, i) => { const x = ls.filter(l => i ? l.term === i - 1 && !l.trip : l.trip); return x.length ? `<h2>${t}</h2><div class="list">${x.map(l => `<button class="les k" data-l="${l.id}">${l.since > ago ? '<span class="new">あたらしい</span>' : ''}${esc(l.title)}${mark(l)}</button>`).join('')}</div>` : ''; }).join('')}</section>`;
     el('#back').onclick = () => go('home'); all('[data-l]').forEach(b => b.onclick = () => startLesson(b.dataset.l));
   },
   run() {
@@ -200,9 +208,9 @@ const VIEW = {
 const msg = (t, red) => { const m = el('#msg'); m.innerHTML = t; m.className = red ? 'r' : ''; if (t) { const f = el('#face'); f.innerHTML = CH[lead()][red ? 'happy' : 'normal']; f.className = ''; void f.offsetWidth; f.className = red ? 'joy' : 'nod'; } live.textContent = m.textContent; };
 const next = () => { clearTimeout(timer); const R = S.run; R.i++; if (R.i < R.keys.length) return go('run'); const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), l: R.l || 'redo', at: Date.now(), sec: Math.min(3600, Math.round((Date.now() - R.t) / 1000)), r: R.r }; log.push(s); store('log', log); if (db) { sent.add(s.id); push(s).then(ok => { if (!ok) sent.delete(s.id); }); } go('end', { done: s, run: null }); };
 const finish = ok => { Q.over = true; const x = S.run.keys[S.run.i]; S.run.r.push({ l: x.l, k: x.k, ok }); el('#next').hidden = false; };
-const good = () => { chime(true); const ok = !Q.tries; finish(ok); msg(ok ? 'せいかい！' : 'できたね！', true); if (Q.en && Q.type === 'pick' && Q.mute) say(Q.say, true); timer = setTimeout(next, Q.en && Q.mute ? 2300 : 2100); };
+const good = () => { chime(true); const ok = !Q.tries; finish(ok); msg(ok ? 'せいかい！' : 'できたね！', true); if (Q.after) say(Q.after, true); else if (Q.en && Q.type === 'pick' && Q.mute) say(Q.say, true); timer = setTimeout(next, Q.after ? 3000 : Q.en && Q.mute ? 2300 : 2100); };
 /* 1回目のまちがいは ヒントを出して もういちど。2回目は こたえを見せる */
-const bad = reveal => { chime(false); Q.tries++; const talk = Q.it.text || Q.l.kind === 'story'; if (!talk && !el('.hint')) el('.ask').insertAdjacentHTML('beforeend', `<div class="hint">${Q.why}</div>`); if (!talk) el('.ask').scrollTop = 1e4; if (Q.tries < 2) msg(['pick'].includes(Q.type) && Q.opts.length === 2 ? 'おしい！ よく みて みよう。' : 'おしい！ もういちど やって みよう。'); else { reveal(); finish(false); msg('こたえを みて おぼえよう。'); }
+const bad = reveal => { chime(false); Q.tries++; const talk = Q.it.text || Q.l.kind === 'story'; if (!talk && !el('.hint')) el('.ask').insertAdjacentHTML('beforeend', `<div class="hint">${Q.why}</div>`); if (!talk) el('.ask').scrollTop = 1e4; if (Q.tries < 2) msg(['pick'].includes(Q.type) && Q.opts.length === 2 ? 'おしい！ よく みて みよう。' : 'おしい！ もういちど やって みよう。'); else { reveal(); finish(false); msg('こたえを みて おぼえよう。'); if (Q.after) say(Q.after, true); }
   if (talk) { msg((Q.tries < 2 ? 'おしい！ ' : 'こたえを みよう。') + Q.why); el('#msg').className = 'why'; } }; // 長い文の問題は、文が隠れないように相棒がヒントを話す
 const BODY = {
   pick() {
@@ -210,6 +218,15 @@ const BODY = {
     el('#body').outerHTML = `<div class="q g ${Q.it.text ? 'rd' : ''}"><div class="ask">${Q.ask}</div><div class="ans ${Q.opts.length === 4 ? 'two' : ''}">${Q.opts.map((o, i) => `<button class="ch ${short ? 'short' : ''}" data-i="${i}">${face(o)}</button>`).join('')}</div></div>`;
     const right = Q.opts.findIndex(o => o === Q.a || JSON.stringify(o) === JSON.stringify(Q.a)), show = () => { const b = el(`[data-i="${right}"]`); b.classList.add('yes'); return b; };
     all('.ch').forEach(b => b.onclick = () => { if (Q.over || b.classList.contains('no')) return; if (+b.dataset.i === right) { stamp(show()); good(); } else { b.classList.add('no'); bad(show); } });
+  },
+  /* まねして いう: 1回目は きいて まねする。2回目は えいごを かくして、おぼえて いう。声は録音も判定もしない */
+  speak() {
+    const it = Q.it; let step = 0;
+    el('#body').outerHTML = `<div class="q g"><div class="ask"><div class="art">${art(it.pic)}</div><p class="blank en" id="en">${esc(it.en)}<small>${esc(it.kana)}</small></p><h2>${esc(it.ja)}</h2>${it.tip ? `<div class="hint">${esc(it.tip)}</div>` : ''}</div><div class="ans speak"><p class="step"></p>${canSay(true) ? `<button class="big" id="hear">${I.say}おてほんを きく</button>` : ''}<button class="big go" id="said">いえた！</button></div></div>`;
+    const paint = () => { el('.step').innerHTML = step ? 'こんどは みないで いって みよう。' : 'きいて、おおきな こえで まねしよう。'; el('#en').classList.toggle('hide', !!step); };
+    if (el('#hear')) el('#hear').onclick = () => { el('#en').classList.remove('hide'); say(it.en, true); };
+    el('#said').onclick = () => { if (Q.over) return; if (!step) { step = 1; paint(); if (set.voice) say(`${it.ja}。えいごで いって みよう。`); return; } el('#en').classList.remove('hide'); all('.speak button').forEach(b => { b.disabled = true; }); stamp(el('.ans'), true); chime(true); finish(true); msg('じょうずに いえたね！', true); say(it.en, true); timer = setTimeout(next, 3000); };
+    paint();
   },
   num() {
     el('#body').outerHTML = `<div class="q g"><div class="ask">${Q.ask}${Q.ask.includes('<u>') ? '' : '<p class="expr s k"><u>?</u></p>'}</div><div class="ans"><div class="pad k">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="w" data-n="c">けす</button><button data-n="0">0</button><button class="w ok" data-n="ok">こたえる</button></div></div></div>`;

@@ -6,7 +6,8 @@
      kind   … 問題の形式（js/app.js の KINDS を参照）
      items  … 問題。k は lesson 内で重ならない名前（これも公開後は変えない）
      since  … 'YYYY-MM-DD' を書くと、その日から表示され「あたらしい」が付く
-     keep   … true なら並び順どおりに全問出す */
+     keep   … true なら並び順どおりに全問出す
+     trip   … 旅行の えいご。書いた日まで、きょうの じかんわりに 毎日 1つ出す */
 {
 const subjects = [
   { id: 'koku', name: 'こくご', ja: '国語', pic: 'pencil' },
@@ -406,6 +407,73 @@ add('sei', 'mukashi', 3, 'むかしからの あそび', '昔遊びの名前と�
 たまを さらや けんに のせる あそびは？|けんだま|こま|あやとり|ひざを つかうと じょうずに できるよ。|
 ひもを ゆびに かけて かたちを つくるのは？|あやとり|はねつき|めんこ|ほうきや はしごが つくれるよ。|yarn
 よまれた ふだを はやく とる あそびは？|かるた|おりがみ|たけうま|よむ ひとの こえを よく きこう。|`), NEW);
+
+/* ───────── シンガポール旅行の えいご（2026-12-23） ─────────
+   1行1つ。「英語|よみかた|意味|つかう場面|絵|ひとこと」。1行から「まねして いう」と「場面で えらぶ」の2問ができる。
+   k は行番号なので、行は途中に足さず最後に足す。trip の日までは、きょうの じかんわりに 毎日 1つ出る */
+const TRIP = { since: '2026-12-23', trip: '2027-01-31', keep: true };
+const talk = t => { const r = rowsOf(t).map(([en, kana, ja, when, pic, tip]) => ({ en, kana, ja, when, pic, tip })); return [...r.map((x, i) => ({ ...x, k: 's' + (i + 1), m: 'say' })), ...r.map((x, i) => ({ ...x, k: 'q' + (i + 1), m: 'when' }))]; };
+/* 「きかれること|よみかた|こたえ|よみかた|こたえの意味|まちがい・よみかた,まちがい・よみかた」 */
+const reply = t => rowsOf(t).map(([hear, hk, en, kana, ja, x], i) => ({ k: 'r' + (i + 1), m: 'reply', hear, hk, en, kana, ja, x: x.split(',').map(y => { const [en, kana] = y.split('/'); return { en, kana }; }) }));
+add('ei', 'trip-hello', 0, 'りょこうの あいさつ', '旅行：あいさつとお礼', 'talk', talk(`
+Hello!|ハロー|こんにちは|ひとに あった ときの あいさつは？|waving-hand
+Thank you!|サンキュー|ありがとう|しんせつに して もらったら？|wrapped-gift
+You’re welcome.|ユア ウェルカム|どういたしまして|「ありがとう」と いわれたら？|handshake
+Excuse me.|エクスキューズ ミー|すみません|おみせの ひとを よぶ ときは？|person-raising-hand
+Bye-bye!|バイバイ|さようなら|わかれる ときの あいさつは？|raised-hand`), TRIP);
+add('ei', 'trip-me', 0, 'じこしょうかい', '旅行：名前・年・どこから来たか', 'talk', talk(`
+I’m Coco.|アイム ココ|わたしは ココです|なまえを きかれたら？|speech-balloon|「ココ」の ところは、じぶんの なまえで いおう。
+I’m six.|アイム シックス|6さいです|としを きかれたら？|shortcake|5さいなら「アイム ファイブ」だよ。
+I’m from Japan.|アイム フロム ジャパン|にほんから きました|どこから きたか きかれたら？|airplane
+Nice to meet you.|ナイス トゥ ミート ユー|はじめまして|「はじめまして」と いう ときは？|handshake`), TRIP);
+add('ei', 'trip-please', 0, 'おねがいする', '旅行：ほしい・いらないを伝える', 'talk', talk(`
+Water, please.|ウォーター プリーズ|おみずを ください|おみずを たのむ ときは？|droplet
+This one, please.|ディス ワン プリーズ|これを ください|ゆびを さして たのむ ときは？|backhand-index-pointing-down
+One more, please.|ワン モア プリーズ|もう ひとつ ください|おなじ ものを もう ひとつ たのむ ときは？|cookie
+Yes, please.|イエス プリーズ|はい、おねがいします|ほしいか きかれて、「はい」と いう ときは？|folded-hands
+No, thank you.|ノー サンキュー|いいえ、いりません|ほしいか きかれて、「いりません」と いう ときは？|raised-hand`), TRIP);
+add('ei', 'trip-eat', 0, 'ごはんを たのむ', '旅行：食堂での注文', 'talk', talk(`
+Chicken rice, please.|チキン ライス プリーズ|チキンライスを ください|チキンライスを たのむ ときは？|poultry-leg|シンガポールの チキンライスは、しろい ごはんと とりにくだよ。
+No chilli, please.|ノー チリ プリーズ|からい ものを いれないで ください|からいのが にがてな ときは？|hot-pepper
+A spoon, please.|ア スプーン プリーズ|スプーンを ください|スプーンが ほしい ときは？|spoon
+It’s yummy!|イッツ ヤミー|おいしい|たべて おいしかったら？|face-savoring-food
+I’m full.|アイム フル|おなかが いっぱいです|もう たべられない ときは？|bowl-with-spoon`), TRIP);
+add('ei', 'trip-shop', 0, 'おかいもの', '旅行：お店で', 'talk', talk(`
+How much is it?|ハウ マッチ イズ イット|いくらですか|ねだんを しりたい ときは？|label
+I like this one.|アイ ライク ディス ワン|これが すきです|きにいった ものを みつけたら？|teddy-bear
+Can I see it?|キャナイ スィー イット|みせて もらえますか|ちかくで みせて ほしい ときは？|eye
+Two, please.|トゥー プリーズ|2つ ください|2つ かいたい ときは？|candy
+A bag, please.|ア バッグ プリーズ|ふくろを ください|ふくろが ほしい ときは？|shopping-bags`), TRIP);
+add('ei', 'trip-help', 0, 'こまった とき', '旅行：トイレ・迷子・体調', 'talk', talk(`
+Where is the toilet?|ウェア イズ ザ トイレット|トイレは どこですか|トイレに いきたい ときは？|restroom
+Help me, please.|ヘルプ ミー プリーズ|たすけて ください|「たすけて ください」と いう ときは？|sos-button
+I’m lost.|アイム ロスト|まいごに なりました|「まいごに なりました」と いう ときは？|compass|まいごに なったら、うごかないで おみせの ひとに いおう。
+My tummy hurts.|マイ タミー ハーツ|おなかが いたいです|おなかが いたい ときは？|face-with-thermometer
+I’m thirsty.|アイム サースティ|のどが かわきました|のどが かわいた ときは？|cup-with-straw`), TRIP);
+add('ei', 'trip-out', 0, 'おでかけ', '旅行：観光のとき', 'talk', talk(`
+Let’s go!|レッツ ゴー|いこう|みんなで しゅっぱつ する ときは？|running-shoe
+Wow, it’s big!|ワオ イッツ ビッグ|わあ、おおきい|おおきな ものを みて びっくりしたら？|ferris-wheel
+It’s hot!|イッツ ホット|あつい|そとが あつい ときは？|hot-face
+What’s this?|ワッツ ディス|これは なんですか|しらない ものを みつけたら？|speech-balloon
+Can I take a photo?|キャナイ テイク ア フォト|しゃしんを とっても いいですか|しゃしんを とりたい ときは？|camera`), TRIP);
+add('ei', 'trip-ask', 0, 'なんて きかれた？', '旅行：相手の質問を聞きとる', 'pick', says(`
+What’s your name?|なまえは なんですか|なんさいですか|どこから きましたか
+How old are you?|なんさいですか|げんきですか|なまえは なんですか
+Where are you from?|どこから きましたか|どこへ いきますか|なんさいですか
+Having here?|ここで たべますか|もう たべましたか|どこから きましたか
+Is it yummy?|おいしいですか|からいですか|いくらですか
+Are you okay?|だいじょうぶですか|なんさいですか|おいしいですか
+Anything else?|ほかに ほしい ものは ありますか|ここで たべますか|だいじょうぶですか
+Sit down, please.|すわって ください|たって ください|ここで まって ください`), TRIP);
+add('ei', 'trip-reply', 0, 'きかれたら こたえよう', '旅行：質問に短く答える', 'talk', reply(`
+What’s your name?|ワッツ ユア ネイム|I’m Coco.|アイム ココ|わたしは ココです|I’m six./アイム シックス,I’m from Japan./アイム フロム ジャパン
+How old are you?|ハウ オールド アー ユー|I’m six.|アイム シックス|6さいです|I’m Coco./アイム ココ,I’m okay./アイム オーケー
+Where are you from?|ウェア アー ユー フロム|I’m from Japan.|アイム フロム ジャパン|にほんから きました|I’m six./アイム シックス,Thank you./サンキュー
+Having here?|ハビング ヒア|Yes, here.|イエス ヒア|はい、ここで たべます|I’m Coco./アイム ココ,Bye-bye!/バイバイ
+Is it yummy?|イズ イット ヤミー|Yes, it’s yummy!|イエス イッツ ヤミー|はい、おいしいです|I’m six./アイム シックス,I’m from Japan./アイム フロム ジャパン
+Are you okay?|アー ユー オーケー|I’m okay.|アイム オーケー|だいじょうぶです|I’m Coco./アイム ココ,How much is it?/ハウ マッチ イズ イット
+Anything else?|エニシング エルス|No, thank you.|ノー サンキュー|いいえ、もう いりません|I’m six./アイム シックス,Hello!/ハロー
+Thank you!|サンキュー|You’re welcome.|ユア ウェルカム|どういたしまして|Excuse me./エクスキューズ ミー,I’m lost./アイム ロスト`), TRIP);
 
 window.CONTENT = {
   updated: '2026-12-23', subjects, lessons: L,
