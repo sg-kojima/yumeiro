@@ -51,42 +51,39 @@ function hkAdd(k, n) { const v = hkState().inv; v[k] = Math.max(0, (v[k] || 0) +
 function hkCharSVG(id, mood = 'normal') {
   const L = HL;
   const happy = mood === 'happy';
+  // くちは むすめさんの え の「ʊ」の かたち
+  const mouth = (x, y) => `<path d="M${x - 4.5} ${y} q0 7.5 4.5 7.5 q4.5 0 4.5 -7.5 z" fill="#ff8fa8" stroke="#5b4040" stroke-width="2" stroke-linejoin="round"/><path d="M${x} ${y + 1} v3.5" stroke="#5b4040" stroke-width="1.6" stroke-linecap="round"/>`;
+  // て（「つ」と「く」）
+  const hands = (y) => `<path d="M42 ${y} q8 -3 8 3 q0 5 -6 5" stroke="#5b4040" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M78 ${y} q-8 -3 -8 3 q0 5 6 5" stroke="#5b4040" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   if (id === 'yukina') {
+    // あおい みみの しろい ましゅまろ みたいな ねこ（あたまと からだが ひとつ）
     return `<svg class="charsvg" viewBox="0 0 120 124">
-      <ellipse cx="60" cy="119" rx="30" ry="5" fill="rgba(0,0,0,.1)"/>
-      <path d="M84 106 q24 -2 20 -28 q-2 -8 -8 -4" fill="none" stroke="#5b4040" stroke-width="12" stroke-linecap="round"/>
-      <path d="M84 106 q24 -2 20 -28 q-2 -8 -8 -4" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-      <path d="M100 80 q-2 -8 -6 -6" fill="none" stroke="#8ec5f2" stroke-width="7" stroke-linecap="round"/>
-      <path d="M34 114 C30 88 40 74 60 74 C80 74 90 88 86 114 Z" fill="#fff" ${L}/>
-      <path d="M76 96 q8 2 9 12 q-8 3 -12 -2 z" fill="#a8d4f6"/>
-      <path d="M44 114 v-10 M76 114 v-10" stroke="#5b4040" stroke-width="2" stroke-linecap="round"/>
-      <path d="M28 44 C23 30 22 15 29 11 C36 8 46 20 55 30 Z" fill="#8ec5f2" ${L}/><path d="M32 37 C29 28 28 20 32 18 C36 17 41 24 46 30 Z" fill="#cfe7fb"/>
-      <path d="M92 44 C97 30 98 15 91 11 C84 8 74 20 65 30 Z" fill="#8ec5f2" ${L}/><path d="M88 37 C91 28 92 20 88 18 C84 17 79 24 74 30 Z" fill="#cfe7fb"/>
-      <ellipse cx="60" cy="54" rx="37" ry="31" fill="#fff" ${L}/>
-      <path d="M24 56 q2 18 16 24 q-4 -12 4 -20 q-10 -8 -20 -4z" fill="#a8d4f6"/>
-      <path d="M96 56 q-2 18 -16 24 q4 -12 -4 -20 q10 -8 20 -4z" fill="#a8d4f6"/>
-      ${happy ? `<path d="M40 52 q6 -7 12 0 M68 52 q6 -7 12 0" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round"/>`
-        : `<ellipse cx="46" cy="52" rx="4" ry="5" fill="#5b4040"/><ellipse cx="74" cy="52" rx="4" ry="5" fill="#5b4040"/><circle cx="47.4" cy="50" r="1.5" fill="#fff"/><circle cx="75.4" cy="50" r="1.5" fill="#fff"/>`}
-      <ellipse cx="38" cy="63" rx="5.5" ry="3.2" fill="#ffaac6" opacity=".6"/><ellipse cx="82" cy="63" rx="5.5" ry="3.2" fill="#ffaac6" opacity=".6"/>
-      <path d="M55 60 q5 9 10 0 z" fill="#ff8fa8" stroke="#5b4040" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="119" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>
+      <path d="M31 46 C24 30 24 17 30 13 C35 10 45 22 54 34 Z" fill="#7fbcf0" ${L}/><path d="M33 38 C30 29 30 21 33 19 C36 18 42 25 47 32 Z" fill="#cfe7fb"/>
+      <path d="M89 46 C96 30 96 17 90 13 C85 10 75 22 66 34 Z" fill="#7fbcf0" ${L}/><path d="M87 38 C90 29 90 21 87 19 C84 18 78 25 73 32 Z" fill="#cfe7fb"/>
+      <path d="M30 34 Q60 26 90 34 Q101 38 100 54 Q105 68 99 80 Q100 104 95 110 Q91 115 80 114 H40 Q29 115 25 110 Q20 104 21 80 Q15 68 20 54 Q19 38 30 34 Z" fill="#fff" ${L}/>
+      <path d="M60 114 v-8" stroke="#5b4040" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#a8d4f6"><circle cx="31" cy="74" r="5.5"/><circle cx="36" cy="78" r="4"/><circle cx="28" cy="80" r="3.5"/><circle cx="89" cy="68" r="5"/><circle cx="85" cy="72" r="3.8"/><circle cx="92" cy="74" r="3"/>
+        <ellipse cx="60" cy="92" rx="12" ry="9"/><circle cx="51" cy="96" r="4"/><circle cx="69" cy="95" r="4"/></g>
+      ${happy ? `<path d="M37 64 q6 -7 12 0 M71 64 q6 -7 12 0" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="43" cy="63" r="3.6" fill="#5b4040"/><circle cx="77" cy="63" r="3.6" fill="#5b4040"/><circle cx="44" cy="61.8" r="1.1" fill="#fff"/><circle cx="78" cy="61.8" r="1.1" fill="#fff"/>`}
+      ${mouth(60, 66)}
+      ${hands(86)}
     </svg>`;
   }
-  // モフ: まるくて ふわふわの みみ・もこもこの かお・＞＜の め
+  // モフ: そとに ひらいた まるい さきの みみ・かためは ウインク・したぶくれの もちもち からだ
   return `<svg class="charsvg" viewBox="0 0 120 124">
-    <ellipse cx="60" cy="119" rx="30" ry="5" fill="rgba(0,0,0,.1)"/>
-    <path d="${hkFluff(60, 98, 27, 19, 9, 1.8)}" fill="#fffdfb" ${L}/>
-    <ellipse cx="60" cy="100" rx="13" ry="10" fill="#fff4f7"/>
-    <path d="M42 92 q-4 5 -9 3 M78 92 q4 5 9 3" stroke="#5b4040" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="47" cy="115" rx="7" ry="4.5" fill="#fffdfb" ${L}/><ellipse cx="73" cy="115" rx="7" ry="4.5" fill="#fffdfb" ${L}/>
-    <path d="M36 42 C22 36 16 22 21 14 C27 7 42 14 50 28 Z" fill="#fffdfb" ${L}/><path d="M37 35 C29 30 24 23 26 18 C30 14 38 20 43 28 Z" fill="#ffc6da"/>
-    <path d="M84 42 C98 36 104 22 99 14 C93 7 78 14 70 28 Z" fill="#fffdfb" ${L}/><path d="M83 35 C91 30 96 23 94 18 C90 14 82 20 77 28 Z" fill="#ffc6da"/>
-    <path d="M25 19 q4 2 6 6 M95 19 q-4 2 -6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <path d="${hkFluff(60, 57, 38, 30, 12, 2)}" fill="#fffdfb" ${L}/>
-    <path d="M52 29 q4 -7 8 -1 q4 -6 8 1" fill="#fffdfb" stroke="#5b4040" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    ${happy ? `<path d="M40 55 q6 -7 12 0 M68 55 q6 -7 12 0" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      : `<path d="M42 50 l8 5 l-8 5 M78 50 l-8 5 l8 5" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
-    <ellipse cx="38" cy="66" rx="6" ry="3.6" fill="#ffaac6" opacity=".7"/><ellipse cx="82" cy="66" rx="6" ry="3.6" fill="#ffaac6" opacity=".7"/>
-    <path d="M60 61 q-3 5 -7 3 M60 61 q3 5 7 3" stroke="#5b4040" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="119" rx="36" ry="5" fill="rgba(0,0,0,.1)"/>
+    <path d="M38 54 C26 50 17 44 13 35 C10 28 15 25 21 27 C31 30 41 36 49 44 Z" fill="#fffdfb" ${L}/><path d="M21 32 q8 4 15 10" stroke="#e6b3c6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M74 42 C79 32 84 24 89 19 C93 15 98 17 98 23 C98 33 95 43 89 53 Z" fill="#fffdfb" ${L}/><path d="M92 25 q-2 9 -5 17" stroke="#e6b3c6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M33 104 L24 116 Q32 116 40 110 Z M87 104 L96 116 Q88 116 80 110 Z" fill="#fffdfb" ${L}/>
+    <path d="M60 36 Q80 36 88 50 Q92 58 88 64 Q100 70 101 86 Q103 106 86 111 Q60 116 34 111 Q17 106 19 86 Q20 70 32 64 Q28 58 32 50 Q40 36 60 36 Z" fill="#fffdfb" ${L}/>
+    <path d="M28 70 q-3 3 -1 6 M92 70 q3 3 1 6 M56 38 q2 -4 4 0 q2 -4 4 0" stroke="#5b4040" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${happy ? `<path d="M40 61 q6 -7 12 0 M68 61 q6 -7 12 0" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : `<path d="M42 56 l8 4.5 l-8 4.5" stroke="#5b4040" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="60" r="3.6" fill="#5b4040"/><circle cx="77" cy="58.8" r="1.1" fill="#fff"/>`}
+    <ellipse cx="38" cy="71" rx="6" ry="3.6" fill="#ffaac6" opacity=".6"/><ellipse cx="82" cy="71" rx="6" ry="3.6" fill="#ffaac6" opacity=".6"/>
+    ${mouth(60, 63)}
+    ${hands(82)}
   </svg>`;
 }
 // もこもこの ふち（だえんの まわりに ちいさな まるい でっぱり）
