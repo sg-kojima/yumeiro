@@ -57,10 +57,40 @@
 .gend>div{background:#fff;border-radius:26px;padding:22px clamp(20px,5vw,52px) 30px;text-align:center;display:grid;justify-items:center;gap:12px;max-width:720px;animation:rise .4s ease-out}@keyframes rise{from{transform:translateY(40px);opacity:0}}
 .gend .who{width:150px}.gend h2{font-size:clamp(26px,4.4vw,42px);line-height:1.25;outline:0}.gend p{font-size:22px}.gend .row{justify-content:center;margin-top:8px}
 
+/* つなげて パッ */
+.gart.c{background:#3c9a8f}.gart.c>svg{inset:0;width:100%;height:100%}.gart.c span{width:86px;margin:-43px 0 0 -43px}.gart.c svg text,.bead text{font-family:'Klee One',serif;font-weight:600;fill:var(--ink)}
+.gart.d{background:#fbe3ea;border-bottom:14px solid #cf9d60}.gart.d span{width:min(19%,34%);max-width:66px;font-size:66px}
+.fr{display:block;width:100%;aspect-ratio:1;border-radius:24%;padding:6% 8% 11%}
+.tsuna{background:#3c9a8f}.tsuna .room{--u:min((100dvh - 140px)/6.2,(100vw - 330px)/7.2,116px)}
+.tray2{position:relative;flex:none;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;background:#2f8077;border-radius:26px;overflow:hidden;box-shadow:0 0 0 12px #2f8077}
+.bead{position:absolute;left:0;top:0;width:var(--u);height:var(--u);padding:3px;pointer-events:none;transform:translate(calc(var(--x)*var(--u)),calc((var(--h) - 1 - var(--y))*var(--u)));transition:transform .34s cubic-bezier(.4,0,.6,1.25)}
+.bead svg{width:100%;height:100%}.bead.on svg{scale:1.05;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px #fff)}
+.full .bead.on svg{filter:drop-shadow(0 0 3px #ffe07a) drop-shadow(0 0 8px #ffe07a)}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.full .wire polyline{stroke:#ffe07a}
+.bead.link{z-index:2}.bead.link svg{animation:hey .5s ease-in-out;filter:drop-shadow(0 0 3px #ffe07a) drop-shadow(0 0 9px #ffe07a)}
+.bead.gone svg{animation:gone .5s forwards;animation-delay:inherit}.bead.hey svg{animation:hey .7s ease-in-out 4}.bead.nono svg{animation:shake .3s}
+.jar{width:64px;height:120px;border:6px solid #fff;border-top-width:3px;border-radius:10px 10px 22px 22px;overflow:hidden;display:flex;align-items:flex-end;flex:none}.jar i{width:100%;background:#ffe07a;transition:height .5s}
+.tsuna .eq{color:#fff;white-space:normal}.tsuna .eq b{color:#ffe07a}
+/* くだもの おとし */
+.ochi{background:#f3c9d5}.ochi .room{--u:min((100dvh - 138px)/9.3,(100vw - 480px)/6.2,92px);gap:clamp(14px,3vw,40px)}
+.ochi .box{height:calc(var(--u)*var(--h) + 10px);background:linear-gradient(transparent var(--u),#fffaf0 0);overflow:hidden}.ochi .col:active{background:rgba(34,114,195,.1)}
+.cell{position:absolute;left:calc(var(--x)*var(--u));bottom:calc(var(--y)*var(--u));width:var(--u);height:var(--u);padding:2px;font-size:var(--u);pointer-events:none;transition:bottom .22s cubic-bezier(.5,0,.9,.6)}
+.cell.now{transition:left .07s;z-index:2}.cell.gh{transition:none;margin:4px;width:calc(var(--u) - 8px);height:calc(var(--u) - 8px);border:4px dashed var(--g);border-radius:24%;opacity:.75}
+.cell.gone{z-index:2;animation:gone .56s forwards}
+.keys{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;align-self:stretch;width:170px;flex:none}.keys.l{flex-direction:row;align-items:flex-end}
+@media(orientation:landscape){.keys{padding-bottom:56px}} /* 公開ページの右下に出る表示と重ならないように */
+.key{flex:1;min-height:92px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #c98799;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}.key:active{transform:translateY(4px);box-shadow:0 1px 0 #c98799}
+.key svg{width:44px;height:44px;flex:none}.key.wide{flex:none;width:100%}.key.go{background:var(--san);color:#fff;box-shadow:0 5px 0 #154f8c}
+.ochi .nx span{width:58px;height:auto;font-size:58px;display:grid;gap:3px}
+
 @media(orientation:portrait){
-.gsel{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,1fr)}
+.tsuna .room{--u:min((100dvh - 330px)/6.2,(100vw - 44px)/7.1,116px)}.jar{height:92px}
+.ochi .room{flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:14px;--u:min((100dvh - 330px)/9.3,(100vw - 150px)/6.2,92px)}
+.ochi .box{order:1}.keys.r{order:2;width:96px;justify-content:flex-start;display:contents}.ochi .nx{order:2;align-self:flex-start;padding:6px 12px 10px}.ochi .eq{position:absolute;right:8px;top:46%;order:2;font-size:22px}
+.keys.l{order:4;width:min(44%,270px);align-self:auto}.key{min-height:78px}.key.wide{order:5;width:min(24%,150px)}
+
 .room{flex-direction:column-reverse;justify-content:flex-end;gap:12px;padding:14px 12px 70px;--u:min((100dvh - 350px)/8.3,(100vw - 48px)/6,100px)}
 .room aside{width:min(100%,620px);align-self:center;flex-direction:row;height:116px;padding:0}.nx{padding:4px 14px 8px}.nx span{width:62px;height:62px}.eq{font-size:22px;gap:0}.room .who{width:96px}
 .ghint{left:3%;right:3%;font-size:18px}.lane{left:24%}}
-@media(max-width:600px){.gtop{grid-template-columns:auto 1fr auto;text-align:center;gap:6px}.gtop .left{font-size:17px}.gcard>div:last-child{padding:14px 16px 18px}.glvs{grid-template-columns:repeat(2,minmax(0,1fr))}.gin span:last-child{flex-basis:100%}.eq{font-size:19px}.eq strong{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.sky,.ride,.cube{transition:none}.ride.up,.cube.hey,.gend>div{animation:none}.cube.hey{outline:5px solid var(--san);outline-offset:-6px;border-radius:16px}}
+@media(max-width:700px){.ochi .gq{font-size:25px}.gsel{grid-template-columns:minmax(0,1fr)}.key.wide{flex-direction:column;gap:0;font-size:16px;width:23%}.key svg{width:34px;height:34px}.ochi .room{padding-inline:6px;gap:8px}.gtop{grid-template-columns:auto 1fr auto;text-align:center;gap:6px}.gtop .left{font-size:17px}.gcard>div:last-child{padding:14px 16px 18px}.glvs{grid-template-columns:repeat(2,minmax(0,1fr))}.gin span:last-child{flex-basis:100%}.eq{font-size:19px}.eq strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.sky,.ride,.cube,.bead,.cell{transition:none}.ride.up,.cube.hey,.gend>div{animation:none}.cube.hey{outline:5px solid var(--san);outline-offset:-6px;border-radius:16px}}
