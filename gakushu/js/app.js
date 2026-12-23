@@ -61,7 +61,8 @@ const voicesOf = en => { const sc = v => { const n = v.name + ' ' + v.voiceURI, 
 const voice = en => { const ls = voicesOf(en); return !en && ls.find(v => v.voiceURI === set.koe) || ls[0]; };
 /* 日本語は、VOICEVOX で作った録音（voice/*.mp3）を鳴らす。録音がない文は、端末の声で読む */
 const REC = window.VOICE, packs = new Map(), au = new Audio(); let turn = 0, unlocked = false;
-const pack = n => { if (!packs.has(n)) packs.set(n, fetch(REC.packs[n]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { packs.delete(n); throw e; })); return packs.get(n); };
+// mp3 の先頭には、置き場所で ID3 という付属情報が付くことがある。目次の位置は音の先頭から数えるので、そこは飛ばす
+const pack = n => { if (!packs.has(n)) packs.set(n, fetch(REC.packs[n]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => { const h = new Uint8Array(b, 0, 10); return h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(e => { packs.delete(n); throw e; })); return packs.get(n); };
 const lines = t => t.match(/[^。？！]+[。？！]*」?/g) || [t];
 const recOf = t => { const c = lines(t).map(x => REC?.clips[x]); return !set.koe && c.every(Boolean) ? c : null; };
 const playRec = async (c, me) => { const b = await Promise.all(c.map(async ([n, at, len]) => (await pack(n)).slice(at, at + len))); if (me !== turn) return; const u = URL.createObjectURL(new Blob(b, { type: 'audio/mpeg' })); if (au.src.startsWith('blob:')) URL.revokeObjectURL(au.src); au.src = u; await au.play(); };
