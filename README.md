@@ -97,3 +97,10 @@ HTML / CSS / JavaScript だけで できていて、ビルドは いりません
 - `mochiham/index.html` 1まいだけで うごく ハムスターの おせわゲーム（3D・Three.js を jsDelivr から よむ）。マンション「ひまわりハイツ」で もちと おともだち（きなこ・ゆき・ごま）が くらす。
 - ゆめいろの URL のうしろに `mochiham/` を つけて ひらく（れい: `https://〇〇.netlify.app/mochiham/`）。ホーム画面に ついかすると アプリみたいに ひらける。
 - セーブは その端末の ブラウザ（localStorage `mochiham-v1`）。ゆめいろの データとは まざりません。
+
+## いちねんせいの がくしゅう（gakushu/）
+- 新1年生むけの 学習アプリ（こくご・さんすう・えいご・せいかつ）。ゆめいろの URL のうしろに `gakushu/` を つけて ひらく（れい: `https://〇〇.netlify.app/gakushu/`）。ホーム画面に ついかすると オフラインでも つかえる。
+- 記録は その端末の localStorage（`gakushu1…`）だけ。ゆめいろの データとは まざらない。
+- `gakushu/` の なかは 書き出した もの。`gakushu/sw.js` の CACHE は 中身から 自動で きまるので、手で 直さず まるごと 書き出しなおす。
+- `sw.js`（ゆめいろ）は、ほかの アプリの キャッシュを けさないように 自分の `yumeiro-` だけ けすように した。
+- 書き順は KanjiVG（© Ulrich Apel、CC BY-SA 3.0）、絵は Fluent Emoji（© Microsoft、MIT）、文字は Klee One・Zen Maru Gothic・Andika（SIL OFL 1.1）。
