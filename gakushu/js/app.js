@@ -72,7 +72,7 @@ const hush = () => { turn++; au.pause(); try { synth?.cancel(); tts?.stop(); } c
 let uts = []; const say = (t, en) => { if (!t) return; hush(); if (!en) { t = yomi(t); const c = recOf(t), me = turn; if (c) return playRec(c, me).catch(e => { if (me === turn && e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') device(t); }); } device(t, en); };
 const device = (t, en) => { const v = voice(en); // 1文ずつ読む（長い文が途中で切れる端末があるため）
   if (v) { uts = (en ? [t] : lines(t)).map(x => { const u = new SpeechSynthesisUtterance(x); u.voice = v; u.lang = v.lang; u.rate = en ? .8 : .95; return u; }); uts.forEach(u => synth.speak(u)); } else tts?.speak(t, { language: en ? 'en' : 'ja', rate: .9 }).catch(() => {}); };
-let ac; const chime = good => { if (!set.voice) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); (good ? [660, 880] : [330]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); }); } catch {} };
+let ac; const chime = (good, tune) => { if (!set.voice) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); (tune || (good ? [660, 880] : [330])).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); }); } catch {} };
 
 /* ── 記録から わかること ── */
 const subs = () => C.subjects.filter(s => !set.off.includes(s.id));
@@ -279,6 +279,9 @@ const BODY = {
   },
 };
 addEventListener('keydown', e => { if (S.v !== 'run' || !Q) return; if (Q.over && e.key === 'Enter' && document.activeElement?.id !== 'next') return next(); if (Q.type === 'num' && !Q.over) { if (/^\d$/.test(e.key)) Q.key(e.key); else if (e.key === 'Backspace') Q.key('c'); else if (e.key === 'Enter' && document.activeElement?.closest?.('.pad') === null) Q.key('ok'); } });
+
+/* ── けいさんゲーム（games.js）── */
+window.GAMES?.({ C, VIEW, KINDS, S, go, el, all, say, chime, art, ico, hana, bar, some, shuffle, near, CH, lead, store, set, app, live, esc });
 
 /* ── はじまり ── */
 const boot = d => { if (d?.v && VIEW[d.v] && (d.v !== 'run' || d.run?.keys.every(x => item(x.l, x.k)))) { Object.assign(S, d); if (S.run && S.run.r.length > S.run.i) S.run.r.length = S.run.i; } if (S.v === 'home' && store('hi') !== day()) S.v = 'hello'; draw(); connect(); };
