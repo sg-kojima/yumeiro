@@ -81,7 +81,7 @@ const HK_SHAPE = {
   yukinaEarL: [[28, 42], [27, 30], [30, 25], [36, 26], [41, 32], [34, 38]],
   yukinaEarR: [[92, 42], [93, 30], [90, 25], [84, 26], [79, 32], [86, 38]],
   // モフ: よこに ひらいた みみ と たてみみ・したぶくれ
-  mofu: [[32, 56], [20, 51], [11, 44], [11, 36], [19, 34], [30, 37], [42, 40], [52, 35], [62, 34], [72, 35], [79, 26], [86, 17], [94, 16], [96, 26], [92, 42], [96, 52], [102, 64], [104, 78], [102, 88], [108, 92], [105, 100], [99, 99], [97, 107], [91, 112], [92, 119], [83, 118], [76, 115], [60, 115], [44, 115], [37, 118], [28, 119], [29, 112], [23, 107], [21, 99], [15, 100], [12, 92], [18, 88], [16, 78], [18, 64], [25, 58]],
+  mofu: [[40, 40], [34, 30], [30, 17], [32, 7], [40, 5], [46, 13], [50, 29], [56, 34], [64, 34], [70, 29], [74, 13], [80, 5], [88, 7], [90, 17], [86, 30], [80, 40], [92, 48], [98, 60], [98, 72], [105, 77], [106, 87], [99, 88], [102, 100], [97, 111], [88, 117], [76, 116], [60, 115], [44, 116], [32, 117], [23, 111], [18, 100], [21, 88], [14, 87], [15, 77], [22, 72], [22, 60], [28, 48]],
 };
 function hkCharSVG(id, mood = 'normal') {
   const happy = mood === 'happy';
@@ -89,7 +89,7 @@ function hkCharSVG(id, mood = 'normal') {
   const eye = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.3" ry="4.3" fill="#3b56a8"/><circle cx="${x + 1}" cy="${y - 1.6}" r="1.2" fill="#fff"/>`;
   const smile = (x, y) => `<path d="M${x - 3.5} ${y + 1} q3.5 -5 7 0" stroke="#3b56a8" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
   const mouth = (x, y) => `<path d="M${x - 5} ${y} q2.5 3.4 5 0 q2.5 3.4 5 0" stroke="#8b5a5a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5.4" fill="#ffb3c7" opacity=".55"/>`;
+  const blush = (x, y, c = '#ffb3c7') => `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5.4" fill="${c}" opacity=".55"/>`;
   const shadow = `<ellipse cx="60" cy="120" rx="34" ry="4.5" fill="rgba(120,100,140,.12)"/>`;
   if (id === 'yukina') {
     const body = hkWobble(HK_SHAPE.yukina, .5, 1);
@@ -100,15 +100,15 @@ function hkCharSVG(id, mood = 'normal') {
         <ellipse cx="22" cy="80" rx="10" ry="8" opacity=".85"/><ellipse cx="98" cy="72" rx="9" ry="7" opacity=".85"/><ellipse cx="60" cy="96" rx="13" ry="9" opacity=".8"/></g>
       <path d="${body}" fill="none" ${LN}/>
       ${happy ? smile(46, 67) + smile(74, 67) : eye(46, 67) + eye(74, 67)}
-      ${blush(35, 77)}${blush(85, 77)}${mouth(60, 74)}
+      ${blush(35, 77, '#8cc8f5')}${blush(85, 77, '#8cc8f5')}${mouth(60, 74)}
     </svg>`;
   }
   const body = hkWobble(HK_SHAPE.mofu, .5, 4);
   return `<svg class="charsvg" viewBox="0 0 120 124">${shadow}
     <defs><radialGradient id="hkgm" cx=".45" cy=".4" r=".75"><stop offset=".6" stop-color="#fffdfa"/><stop offset="1" stop-color="#f6eef0"/></radialGradient></defs>
     <path d="${body}" fill="url(#hkgm)"/>
-    <path d="M19 40 q7 1 13 4" stroke="#ffc2d4" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-    <path d="M90 22 q-1 7 -4 14" stroke="#ffc2d4" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M39 31 q-4 -10 -1 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M81 31 q4 -10 1 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="${body}" fill="none" ${LN}/>
     ${happy ? smile(46, 69) + smile(76, 69) : `<path d="M43 65 l6 3.4 l-6 3.4" stroke="#3b56a8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + eye(76, 68)}
     ${blush(35, 79)}${blush(87, 79)}${mouth(61, 76)}
