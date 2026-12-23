@@ -92,9 +92,14 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:4px solid #1b4
 .ch .art{width:min(120px,17vh);height:min(120px,17vh)}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ch.no{opacity:.38;box-shadow:none}.ch.yes{background:#fff}
-.maru{position:absolute;inset:-14px 0;margin:auto;height:calc(100% + 28px);width:min(100%,190px);pointer-events:none;color:var(--red)}
-.maru path{stroke-dasharray:1;animation:draw .45s ease-out}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.maru{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;pointer-events:none;z-index:3;animation:pon .3s .85s ease-out}.maru path{stroke-dasharray:1.02;stroke-width:9}
+.maru path:first-child{animation:draw .5s ease-in-out both}.maru path:last-child{animation:draw .35s .5s ease-out both}
+.big-maru{width:260px;height:260px;margin:-130px 0 0 -130px}.big-maru path{stroke-width:7.5}
+/* 答えの字にかぶせない: えらぶ問題はボタンの右はし、数字とならべかえは使い終わったボタンの上、なぞりはマスの右上 */
+.ch .maru{left:auto;right:-22px;width:116px;height:116px;margin-top:-58px}.ans,.kami{position:relative}.ans:has(>.maru)>:not(.maru){opacity:.25}.kami{display:grid}
+.kami .maru{left:auto;right:-70px;top:-46px;margin:0;width:190px;height:190px}@media(orientation:portrait){.kami .maru{right:-20px}}
+@keyframes pon{50%{transform:scale(1.14)}}
+@keyframes draw{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:420px;width:100%;justify-self:center}
 .pad button{background:#fff;border-radius:14px;min-height:clamp(60px,10vh,84px);font-size:36px;box-shadow:0 4px 0 var(--c)}
 .pad button.w{font-size:20px;font-weight:700}.pad button.ok{background:var(--c);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}[data-s=ei] .pad .ok{color:var(--ink)}
