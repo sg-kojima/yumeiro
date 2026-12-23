@@ -112,6 +112,10 @@ const others = (l, it, n, f = x => x.k) => some([...new Set(l.items.map(f))].fil
 const pickQ = (a, x, more) => ({ type: 'pick', a, opts: more?.fixed || shuffle([a, ...x]), ...more });
 const h2 = t => `<h2>${esc(t)}</h2>`;
 const near = (n, lo, hi) => { const s = new Set(); for (const d of shuffle([-1, 1, 2, -2, 10, -10])) if (n + d >= lo && n + d <= hi) s.add(n + d); return [...s].slice(0, 3); };
+const chart = (w, h, body) => `<svg class="fig" viewBox="0 0 ${w} ${h}" style="--w:${w}px" aria-hidden="true">${body}</svg>`;
+const label = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="700" fill="#2b2a33">${t}</text>`;
+const numQ = (a, pic, q, why, eg = '') => ({ type: 'num', a, ask: `${eg ? `<div class="figs">${eg}${pic}</div>` : pic}${h2(q)}<p class="expr s k"><u>?</u></p>`, say: q, why });
+const figQ = (a, opts, pic, q, why) => pickQ(a, [], { fixed: opts, ask: pic + h2(q), say: q, why });
 const KINDS = {
   trace: (l, i) => ({ type: 'trace', say: i.say || i.word || i.k, en: i.en }),
   pick: (l, i) => pickQ(i.a, i.x, { fixed: i.fixed, why: i.why, say: i.say || (i.text ? i.text + '\n' : '') + (i.q.includes('□') ? 'しかくに はいる じは どれ？' : i.q), en: i.en,
@@ -127,7 +131,41 @@ const KINDS = {
   expr: (l, i) => { const v = i.v, t = v.reduce((s, x) => s + x, 0), s = v.map((x, j) => (j ? (x < 0 ? ' − ' : ' ＋ ') : '') + Math.abs(x)).join(''); return { type: 'num', a: t, ask: `<p class="expr s k">${s} ＝ <u>?</u></p>`, say: v.map((x, j) => (j ? (x < 0 ? 'ひく' : 'たす') : '') + Math.abs(x)).join(' ') + 'は、いくつ？', why: v.length > 2 ? `まえから じゅんに。さいしょは ${v[0]} ${v[1] < 0 ? '−' : '＋'} ${Math.abs(v[1])} で ${v[0] + v[1]}。` : v.every(x => x % 10 === 0) ? `10の まとまりで かんがえよう。10が ${v[0] / 10}こ ${v[1] < 0 ? 'から' : 'と'} ${Math.abs(v[1]) / 10}こ。` : `10の まとまりは そのまま。一のくらいを けいさんしよう。` }; },
   tens: (l, i) => ({ type: 'num', a: i.n, ask: h2('いくつ あるかな？') + tens(i.n), say: 'いくつ あるかな？ ながい ぼうは 10だよ。', why: `ながい ぼうは 1ぽんで 10。10が ${Math.floor(i.n / 10)}こ と、1が ${i.n % 10}こ。` }),
   clock: (l, i) => { const f = (h, m) => `${h}じ${m === 30 ? 'はん' : m ? m + 'ふん' : ''}`, a = f(i.h, i.m), n = i.h % 12 + 1, pv = (i.h + 10) % 12 + 1; const x = l.id === 'clock-1' ? [f(n, i.m), f(i.h, i.m ? 0 : 30), f(pv, i.m)] : [f(n, i.m), f(i.h, (i.m + 10) % 60 || 5), f(i.h, (i.m + 55) % 60 || 10)]; return pickQ(a, [...new Set(x)].filter(y => y !== a), { ask: clock(i.h, i.m) + h2(l.id === 'clock-1' ? 'なんじ？' : 'なんじ なんぷん？'), say: 'とけいを よもう。なんじ かな？', why: i.m ? `みじかい はりは ${i.h}と ${n}の あいだだから ${i.h}じ。ながい はりは ${i.m / 5}の ところで ${i.m === 30 ? 'はん' : i.m + 'ふん'}。` : `みじかい はりが ${i.h}、ながい はりが 12。` }); },
-  story: (l, i) => { const [a, b] = i.e.split(/[+-]/).map(Number), op = i.e.includes('+') ? '+' : '-'; return { type: 'num', a: op === '+' ? a + b : a - b, unit: i.unit, ask: `<div class="art" style="height:min(110px,16vh)">${art(i.pic)}</div><p class="text k">${esc(i.q)}</p><p class="expr s k"><u>?</u> ${i.unit}</p>`, say: i.q, why: `しきは ${a} ${op === '+' ? '＋' : '−'} ${b}。${i.why || (op === '+' ? 'あわせる ときは たしざん。' : 'のこりや ちがいは ひきざん。')}` }; },
+  ana: (l, i) => ({ type: 'num', a: i.a, ask: `<p class="expr s k">${i.l}<u>?</u>${i.r}</p>`, say: 'しかくに はいる かずは いくつ？', why: i.op === '+' ? `${i.had}に いくつ たすと ${i.all}に なる？ オレンジを かぞえよう。` + beads('a'.repeat(i.had) + 'b'.repeat(i.a)) : `${i.all}こから いくつ とると、のこりが ${i.had}こに なる？` + beads('a'.repeat(i.had) + 'x'.repeat(i.a)) }),
+  /* 長さ・かさ・広さ・絵グラフ: 図の数は出すたびに変わる */
+  len: (l, i) => {
+    const n = i.m === 'masu' ? 1 : i.m === 'diff' ? 2 : 3, ns = some([3, 4, 5, 6, 7, 8], n), at = ns.map(v => Math.floor(Math.random() * Math.min(3, 11 - v))), W = 10, u = 40, C = ['#2272c3', '#e8742a', '#4c9a52'], nm = ['あ', 'い', 'う'];
+    let g = ''; for (let x = 0; x <= W; x++) g += `<path d="M${40 + x * u} 0V${n * 60}" stroke="#ddd6c4"/>`; for (let y = 0; y <= n; y++) g += `<path d="M40 ${y * 60}H${40 + W * u}" stroke="#ddd6c4"/>`;
+    const pic = chart(44 + W * u, n * 60 + 2, g + ns.map((v, y) => `<rect x="${40 + at[y] * u}" y="${y * 60 + 14}" width="${v * u}" height="32" rx="4" fill="${C[y]}"/>` + (n > 1 ? label(16, y * 60 + 38, nm[y]) : '')).join(''));
+    const cnt = 'ますの かずを かぞえよう。' + ns.map((v, y) => `${n > 1 ? nm[y] + 'は ' : ''}${v}つ`).join('、') + 'ぶん。';
+    if (i.m === 'masu') return numQ(ns[0], pic, 'テープの ながさは、ますの いくつぶん？', 'ひだりの はしから、ますを ひとつずつ かぞえよう。');
+    if (i.m === 'diff') return numQ(Math.abs(ns[0] - ns[1]), pic, 'ながい ほうは、ますの いくつぶん ながい？', cnt);
+    const t = i.m === 'long' ? Math.max(...ns) : Math.min(...ns); return figQ(nm[ns.indexOf(t)], nm, pic, `いちばん ${i.m === 'long' ? 'ながい' : 'みじかい'} テープは どれ？`, 'はしの ばしょが ちがうから、' + cnt);
+  },
+  kasa: (l, i) => {
+    const nm = ['あ', 'い', 'う'], cup = (x, y) => `<path d="M${x} ${y}h30l-4 34h-22z" fill="#bfe0f7" stroke="#2272c3" stroke-width="2.500" stroke-linejoin="round"/>`;
+    if (i.m === 'level') { const hs = some([40, 65, 90, 115, 140], 3), t = Math.max(...hs); return figQ(nm[hs.indexOf(t)], nm, chart(400, 210, hs.map((h, j) => `<rect x="${28 + j * 126}" y="${170 - h}" width="92" height="${h}" fill="#8cc6ee"/><path d="M${28 + j * 126} 10V170h92V10" fill="none" stroke="#4a5568" stroke-width="5" stroke-linejoin="round"/>` + label(74 + j * 126, 203, nm[j])).join('')), 'おなじ いれもの。いちばん おおく はいって いるのは？', 'いれものの おおきさが おなじ ときは、みずの たかさを くらべよう。'); }
+    const ns = some([3, 4, 5, 6, 7, 8, 9], 2), pic = chart(430, 180, ns.map((v, y) => label(18, y * 92 + 54, nm[y]) + `<path d="M44 ${y * 92 + 14}h44v14l8 10v40H36V${y * 92 + 38}l8-10z" fill="#8cc6ee" stroke="#4a5568" stroke-width="3" stroke-linejoin="round"/><path d="M106 ${y * 92 + 46}h14m-6-6l6 6-6 6" fill="none" stroke="#4a5568" stroke-width="3"/>` + Array.from({ length: v }, (_, c) => cup(132 + (c % 7) * 42, y * 92 + (v > 7 ? 6 + Math.floor(c / 7) * 42 : 28))).join('')).join('')), why = `コップの かずを かぞえよう。あは ${ns[0]}はい、いは ${ns[1]}はい。`.replace(/3はい/g, '3ばい').replace(/([68])はい/g, '$1ぱい');
+    return i.m === 'diff' ? numQ(Math.abs(ns[0] - ns[1]), pic, 'おおい ほうは、コップ なんばいぶん おおい？', why) : figQ(nm[ns[0] > ns[1] ? 0 : 1], ['あ', 'い'], pic, 'みずが おおく はいって いたのは どっち？', why);
+  },
+  area: (l, i) => {
+    const N = 20, a = some([6, 7, 8, 9, 11, 12, 13, 14], 1)[0], b = N - a, u = 56; let g = ''; for (let c = 0; c < N; c++) { const x = Math.floor(c / 4), y = x % 2 ? 3 - c % 4 : c % 4; g += `<rect x="${1 + x * u}" y="${1 + y * u}" width="${u}" height="${u}" fill="${c < a ? '#2272c3' : '#f0a261'}" stroke="#fff" stroke-width="3"/>`; }
+    const pic = chart(282, 226, g), why = `ますの かずで くらべよう。あおは ${a}こ、オレンジは ${b}こ。`;
+    return i.m === 'wide' ? figQ(a > b ? 'あお' : 'オレンジ', ['あお', 'オレンジ'], pic, 'ひろいのは どっち？', why) : i.m === 'masu' ? numQ(a, pic, 'あおの ひろさは、ますの いくつぶん？', 'たてに 4こずつ ならんで いるよ。') : numQ(Math.abs(a - b), pic, 'ひろい ほうは、ますの いくつぶん ひろい？', why);
+  },
+  graph: (l, i) => {
+    const F = [['red-apple', 'りんご'], ['tangerine', 'みかん'], ['banana', 'バナナ'], ['strawberry', 'いちご'], ['peach', 'もも']], fs = some(F, 4), ns = some([1, 2, 3, 4, 5, 6, 7], 4), hi = Math.max(...ns), lo = Math.min(...ns), u = 44;
+    const pic = chart(4 * 84 + 4, 7 * u + 34, Array.from({ length: 8 }, (_, y) => `<path d="M2 ${y * u + 2}H338" stroke="#ddd6c4"/>`).join('') + Array.from({ length: 5 }, (_, x) => `<path d="M${2 + x * 84} 2V${7 * u + 2}" stroke="#ddd6c4"/>`).join('') + fs.map(([p, n], x) => Array.from({ length: ns[x] }, (_, y) => `<svg x="${24 + x * 84}" y="${(6 - y) * u + 4}" width="40" height="40" viewBox="0 0 32 32">${P[p]}</svg>`).join('') + `<text x="${44 + x * 84}" y="${7 * u + 26}" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2a33">${n}</text>`).join(''));
+    if (i.m === 'count') { const x = Math.floor(Math.random() * 4); return numQ(ns[x], pic, `${fs[x][1]}は なんこ？`, `「${fs[x][1]}」の れつを、したから かぞえよう。`); }
+    if (i.m === 'diff') return numQ(hi - lo, pic, 'いちばん おおい ものと、いちばん すくない ものの ちがいは なんこ？', `いちばん おおいのは ${hi}こ、いちばん すくないのは ${lo}こ。`);
+    const t = i.m === 'most' ? hi : lo; return figQ(fs[ns.indexOf(t)][1], fs.map(f => f[1]), pic, i.m === 'most' ? 'いちばん おおいのは どれ？' : 'いちばん すくないのは どれ？', 'えが つみあがった たかさを くらべよう。');
+  },
+  tri: (l, i) => {
+    const u = 72, P3 = { a: [0, 0, 1, 0, 0, 1], b: [0, 0, 1, 0, 1, 1], c: [0, 0, 1, 1, 0, 1], d: [1, 0, 1, 1, 0, 1] }, w = Math.max(...i.t.map(t => +t[0])) + 1, h = Math.max(...i.t.map(t => +t[1])) + 1;
+    const fig = line => chart(w * u + 6, h * u + 6, i.t.map(t => { const q = P3[t[2]].map((v, j) => 3 + (v + +t[j % 2]) * u); return `<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}L${q[4]} ${q[5]}z" fill="#e8742a" stroke="${line ? '#fff' : '#e8742a'}" stroke-width="${line ? 3 : 1.5}" stroke-linejoin="round"/>`; }).join(''));
+    return { ...numQ(i.t.length, fig(), 'この さんかくを なんまい つかうと できる？', '', chart(u + 6, u + 6, `<path d="M3 3V${u + 3}H${u + 3}z" fill="#2272c3"/>`)), why: 'せんで わけると、こう なるよ。' + fig(true) };
+  },
+  story: (l, i) => { let q = i.q, [a, b] = i.e.split(/[+-]/).map(Number); const op = i.e.includes('+') ? '+' : '-'; if (i.nums) { [a, b] = some(i.nums, 1)[0]; q = i.tpl.replace('{0}', a).replace('{1}', b); } return { type: 'num', a: op === '+' ? a + b : a - b, unit: i.unit, ask: `<div class="art" style="height:min(110px,16vh)">${art(i.pic)}</div><p class="text k">${esc(q)}</p><p class="expr s k"><u>?</u> ${i.unit}</p>`, say: q, why: `しきは ${a} ${op === '+' ? '＋' : '−'} ${b}。${i.why || (op === '+' ? 'あわせる ときは たしざん。' : 'のこりや ちがいは ひきざん。')}` }; },
   /* えいごを こえに 出す。say … まねして いう / when … 場面に合う言い方 / reply … きかれて こたえる */
   talk: (l, i) => {
     if (i.m === 'say') return { type: 'speak', say: i.en, en: true };
@@ -172,7 +210,7 @@ const VIEW = {
   },
   sub() {
     const ls = open().filter(l => l.sub === S.sub), ago = day(Date.now() - 30 * 864e5);
-    app.innerHTML = bar(SUB.get(S.sub).name, S.sub) + `<section class="sheet g" data-s="${S.sub}">${['シンガポールで はなそう', ...TERM].map((t, i) => { const x = ls.filter(l => i ? l.term === i - 1 && !l.trip : l.trip); return x.length ? `<h2>${t}</h2><div class="list">${x.map(l => `<button class="les k" data-l="${l.id}">${l.since > ago ? '<span class="new">あたらしい</span>' : ''}${esc(l.title)}${mark(l)}</button>`).join('')}</div>` : ''; }).join('')}</section>`;
+    app.innerHTML = bar(SUB.get(S.sub).name, S.sub) + `<section class="sheet g" data-s="${S.sub}">${['えいごで はなそう', ...TERM].map((t, i) => { const x = ls.filter(l => i ? l.term === i - 1 && !l.trip : l.trip); return x.length ? `<h2>${t}</h2><div class="list">${x.map(l => `<button class="les k" data-l="${l.id}">${l.since > ago ? '<span class="new">あたらしい</span>' : ''}${esc(l.title)}${mark(l)}</button>`).join('')}</div>` : ''; }).join('')}</section>`;
     el('#back').onclick = () => go('home'); all('[data-l]').forEach(b => b.onclick = () => startLesson(b.dataset.l));
   },
   run() {
