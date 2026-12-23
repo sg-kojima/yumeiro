@@ -141,6 +141,8 @@ ol.line li.f{border-style:solid}
 .end{grid-template-columns:minmax(0,1fr);align-content:center}.end .hana{width:min(70%,36vh)}.card{min-height:200px}}
 @media(max-width:600px){.buddy{display:none}.g{padding-inline:16px}.board{grid-template-columns:minmax(0,1fr);gap:4px}.date{writing-mode:horizontal-tb;grid-row:auto;grid-column:1;font-size:22px}.date span{display:inline}.date span+span{padding:0 0 0 .6em}.today{grid-template-columns:minmax(0,1fr);max-height:none}.card{min-height:120px}.card .hana{width:90px}.card .art{width:64px}.side .step{font-size:16px}.big{padding:8px 14px;font-size:17px}.tray .big{flex:1 1 auto}.top{gap:10px}.top h1{font-size:22px}.dots{gap:5px}.dots i{width:14px;height:14px}.ask{padding:14px;gap:10px}.ask .art{width:104px;height:104px}.ans{gap:12px}.ch{min-height:62px}.foot p{font-size:18px}.slots span{width:56px;height:56px;font-size:34px}.pad button{min-height:52px;font-size:28px}.run{min-height:600px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(orientation:portrait) and (min-width:601px){.ask,.rd .ask{padding-block:10px;gap:9px}.ask .text{padding-block:4px;line-height:1.65}.pad{gap:10px}}
+@media(max-height:760px){.ask .long{font-size:17.5px;line-height:1.5}.hint{padding:8px 14px;font-size:18px}}
 
 /* 右下に出る「Powered by Netlify」とボタンが重ならないように */
 .desk,.floor,.g:last-child:not(.foot){padding-bottom:max(68px,env(safe-area-inset-bottom))}
