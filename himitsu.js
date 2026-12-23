@@ -75,13 +75,15 @@ function hkWobble(pts, amp = 1.3, seed = 1) {
   }
   return d + 'Z';
 }
+// みぎ はんぶんの てんを かいて、ひだりは かがみ うつしに（さゆう そろった かたち）
+const hkSym = (half) => [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [120 - x, y])];
 const HK_SHAPE = {
-  // ゆきな: ねこみみが りんかくに つながった ましゅまろ がた
-  yukina: [[26, 46], [24, 32], [27, 22], [34, 22], [44, 31], [60, 29], [76, 31], [86, 22], [93, 22], [96, 32], [94, 46], [100, 58], [101, 72], [98, 82], [104, 88], [100, 95], [94, 94], [94, 104], [88, 112], [76, 115], [60, 115], [44, 115], [32, 112], [26, 104], [26, 94], [20, 95], [16, 88], [22, 82], [19, 72], [20, 58]],
-  yukinaEarL: [[28, 42], [27, 30], [30, 25], [36, 26], [41, 32], [34, 38]],
-  yukinaEarR: [[92, 42], [93, 30], [90, 25], [84, 26], [79, 32], [86, 38]],
-  // モフ: よこに ひらいた みみ と たてみみ・したぶくれ
-  mofu: [[40, 40], [34, 30], [30, 17], [32, 7], [40, 5], [46, 13], [50, 29], [56, 34], [64, 34], [70, 29], [74, 13], [80, 5], [88, 7], [90, 17], [86, 30], [80, 40], [92, 48], [98, 60], [98, 72], [105, 77], [106, 87], [99, 88], [102, 100], [97, 111], [88, 117], [76, 116], [60, 115], [44, 116], [32, 117], [23, 111], [18, 100], [21, 88], [14, 87], [15, 77], [22, 72], [22, 60], [28, 48]],
+  // ゆきな: ねこみみ・まるい あたま・ちいさな て
+  yukina: hkSym([[60, 30], [72, 30], [80, 24], [87, 16], [93, 16], [96, 27], [96, 40], [100, 52], [101, 65], [97, 77], [93, 83], [99, 87], [100, 94], [93, 96], [93, 106], [86, 113], [72, 115], [60, 115]]),
+  yukinaEarL: [[30, 38], [27, 26], [29, 20], [34, 21], [40, 28], [35, 34]],
+  yukinaEarR: [[90, 38], [93, 26], [91, 20], [86, 21], [80, 28], [85, 34]],
+  // モフ: たった ながい みみの うさぎ
+  mofu: hkSym([[60, 36], [67, 35], [71, 22], [74, 9], [80, 4], [86, 8], [86, 22], [82, 35], [91, 44], [97, 56], [98, 70], [94, 80], [100, 86], [100, 94], [93, 95], [95, 105], [89, 112], [74, 115], [60, 115]]),
 };
 function hkCharSVG(id, mood = 'normal') {
   const happy = mood === 'happy';
@@ -92,23 +94,25 @@ function hkCharSVG(id, mood = 'normal') {
   const blush = (x, y, c = '#ffb3c7') => `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="5.4" fill="${c}" opacity=".55"/>`;
   const shadow = `<ellipse cx="60" cy="120" rx="34" ry="4.5" fill="rgba(120,100,140,.12)"/>`;
   if (id === 'yukina') {
-    const body = hkWobble(HK_SHAPE.yukina, .5, 1);
+    const body = hkWobble(HK_SHAPE.yukina, .3, 1);
     return `<svg class="charsvg" viewBox="0 0 120 124">${shadow}
       <defs><clipPath id="hkcy"><path d="${body}"/></clipPath><radialGradient id="hkgy" cx=".4" cy=".35" r=".75"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#eef3fb"/></radialGradient></defs>
+      <ellipse cx="46" cy="116" rx="9" ry="5" fill="#fff" ${LN}/><ellipse cx="74" cy="116" rx="9" ry="5" fill="#fff" ${LN}/>
       <path d="${body}" fill="url(#hkgy)"/>
       <g clip-path="url(#hkcy)" fill="#a9d3f8"><path d="${hkWobble(HK_SHAPE.yukinaEarL, .9, 2)}"/><path d="${hkWobble(HK_SHAPE.yukinaEarR, .9, 3)}"/>
-        <ellipse cx="22" cy="80" rx="10" ry="8" opacity=".85"/><ellipse cx="98" cy="72" rx="9" ry="7" opacity=".85"/><ellipse cx="60" cy="96" rx="13" ry="9" opacity=".8"/></g>
+        <ellipse cx="60" cy="98" rx="12" ry="9" opacity=".8"/></g>
       <path d="${body}" fill="none" ${LN}/>
       ${happy ? smile(46, 67) + smile(74, 67) : eye(46, 67) + eye(74, 67)}
       ${blush(35, 77, '#8cc8f5')}${blush(85, 77, '#8cc8f5')}${mouth(60, 74)}
     </svg>`;
   }
-  const body = hkWobble(HK_SHAPE.mofu, .5, 4);
+  const body = hkWobble(HK_SHAPE.mofu, .3, 4);
   return `<svg class="charsvg" viewBox="0 0 120 124">${shadow}
     <defs><radialGradient id="hkgm" cx=".45" cy=".4" r=".75"><stop offset=".6" stop-color="#fffdfa"/><stop offset="1" stop-color="#f6eef0"/></radialGradient></defs>
+    <ellipse cx="46" cy="116" rx="9" ry="5" fill="#fff" ${LN}/><ellipse cx="74" cy="116" rx="9" ry="5" fill="#fff" ${LN}/>
     <path d="${body}" fill="url(#hkgm)"/>
-    <path d="M39 31 q-4 -10 -1 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M81 31 q4 -10 1 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M42 30 q-4 -10 -2 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M78 30 q4 -10 2 -20" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="${body}" fill="none" ${LN}/>
     ${happy ? smile(46, 69) + smile(76, 69) : `<path d="M43 65 l6 3.4 l-6 3.4" stroke="#3b56a8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + eye(76, 68)}
     ${blush(35, 79)}${blush(87, 79)}${mouth(61, 76)}
