@@ -1,0 +1,253 @@
+/* 画面と出題のしくみ。教材は content.js、書き順は strokes.js、絵は pics.js。 */
+{
+const C = window.CONTENT, P = window.PICS, K = window.STROKES;
+const app = document.getElementById('app'), live = document.getElementById('live');
+const TERM = ['にゅうがく まえ', '1がっき', '2がっき', '3がっき'], TERMJ = ['入学前', '1学期', '2学期', '3学期'];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const some = (a, n) => shuffle(a).slice(0, n);
+const el = s => app.querySelector(s), all = s => [...app.querySelectorAll(s)];
+const LES = new Map(C.lessons.map(l => [l.id, l])), SUB = new Map(C.subjects.map(s => [s.id, s]));
+const item = (l, k) => LES.get(l)?.items.find(i => i.k === k);
+
+/* ── 絵 ── */
+const art = p => `<svg class="pic" viewBox="0 0 32 32" aria-hidden="true">${P[p] || ''}</svg>`;
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = { home: ico('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), x: ico('<path d="M6 6l12 12M18 6L6 18"/>'), say: ico('<path d="M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>'), pen: ico('<path d="M5 19l1-5L16 4l4 4L10 18zM14 6l4 4"/>'), chart: ico('<path d="M5 20v-7M12 20V5M19 20v-10"/>'), seal: ico('<path d="M12 3l2.600 5.600 6 .8-4.400 4.200 1.100 6-5.300-3-5.300 3 1.100-6L3.400 9.400l6-.8z"/>') };
+const MARU = `<svg class="maru" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 5C22-1 4 16 5 32c2 20 31 25 55 21 27-5 37-18 34-30C90 8 66 3 47 6" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+const hana = (() => { // はなまる: うずまき＋花びら
+  let d = ''; for (let t = 0; t <= 2.35 * 2 * Math.PI; t += .16) { const r = 5 + t * 3.05, a = t - .6; d += (d ? 'L' : 'M') + (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1); }
+  let e = ''; const n = 9; for (let i = 0; i <= n; i++) { const a = i * 2 * Math.PI / n - .4, b = a - Math.PI / n, x = r => (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1); e += i ? `Q${(100 + 112 * Math.cos(b)).toFixed(1)} ${(100 + 112 * Math.sin(b)).toFixed(1)} ${x(60)}` : 'M' + x(60); }
+  return `<svg class="hana" viewBox="0 0 200 200" role="img" aria-label="はなまる" fill="none" stroke="#d8352f" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/><path d="${e}"/></svg>`;
+})();
+const FIG = { tri: '<path d="M50 12L92 86H8z"/>', tri2: '<path d="M14 20L88 40L34 90z"/>', sq: '<path d="M16 16H84V84H16z"/>', rect: '<path d="M6 32H94V70H6z"/>', dia: '<path d="M50 6L94 50L50 94L6 50z"/>', cir: '<circle cx="50" cy="50" r="42"/>' };
+const face = c => typeof c === 'string' ? `<span class="k">${esc(c)}</span>` : c.pic ? `<span class="art">${art(c.pic)}</span>` : c.fig ? `<svg class="art" viewBox="0 0 100 100" fill="var(--c)">${FIG[c.fig]}</svg>` : c.en ? `<span class="en">${esc(c.en)}</span>` : `<span class="k">${esc(c.txt)}</span>`;
+/* 10のわくに ならべた おはじき。cols は1こずつの種類 a / b / x(とった) / o(から) */
+const beads = s => { const n = s.length, fr = Math.ceil(n / 10), w = fr * 164 - 14; let o = ''; for (let f = 0; f < fr; f++) { o += `<rect x="${f * 164 + 1}" y="1" width="148" height="62" rx="8" fill="#fff" stroke="#b9a35a" stroke-width="2"/>`; for (let i = 0; i < 10; i++) { const c = s[f * 10 + i], x = f * 164 + 17 + (i % 5) * 29, y = 17 + Math.floor(i / 5) * 29; if (c) o += c === 'x' ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#a8a3ae" stroke-width="2.500" stroke-dasharray="4 3"/>` : c === 'o' ? '' : `<circle cx="${x}" cy="${y}" r="11.500" fill="${c === 'a' ? '#2272c3' : '#e8742a'}"/>`; } } return `<svg viewBox="0 0 ${w} 64" width="${w * 1.15}" aria-hidden="true">${o}</svg>`; };
+const tens = n => { const t = Math.floor(n / 10), u = n % 10; let o = '', x = 4; for (let i = 0; i < t; i++, x += 24) { o += `<rect x="${x}" y="4" width="18" height="140" rx="4" fill="#2272c3"/>`; for (let j = 1; j < 10; j++) o += `<path d="M${x} ${4 + j * 14}h18" stroke="#fff" stroke-width="1.500"/>`; } x += 12; for (let j = 0; j < u; j++) o += `<rect x="${x + (j > 4 ? 26 : 0)}" y="${126 - (j % 5) * 22}" width="18" height="18" rx="4" fill="#e8742a"/>`; const w = x + (u > 5 ? 48 : u ? 22 : 0); return `<svg viewBox="0 0 ${w} 148" width="${w * 1.35}" style="max-width:100%;height:auto;flex:none" aria-hidden="true">${o}</svg>`; };
+const clock = (h, m) => { let o = '<circle cx="100" cy="100" r="95" fill="#fff" stroke="#2272c3" stroke-width="8"/>'; for (let i = 0; i < 60; i++) o += `<path d="M100 ${i % 5 ? 13 : 11}V${i % 5 ? 17 : 21}" stroke="#2b2a33" stroke-width="${i % 5 ? 1.2 : 3}" transform="rotate(${i * 6} 100 100)"/>`; for (let i = 1; i < 13; i++) { const a = i * Math.PI / 6; o += `<text x="${100 + 66 * Math.sin(a)}" y="${107 - 66 * Math.cos(a)}" text-anchor="middle" font-size="20" font-weight="700">${i}</text>`; } return `<svg viewBox="0 0 200 200" style="width:min(340px,46vh);max-width:100%" role="img" aria-label="とけい">${o}<path d="M100 100V56" stroke="#d8352f" stroke-width="9" stroke-linecap="round" transform="rotate(${h % 12 * 30 + m / 2} 100 100)"/><path d="M100 100V24" stroke="#2b2a33" stroke-width="5" stroke-linecap="round" transform="rotate(${m * 6} 100 100)"/><circle cx="100" cy="100" r="7"/></svg>`; };
+
+/* ── 保存 ── 1回の学習＝1件。端末内に置き、使えるときはアカウントにも控える */
+const LS = 'gakushu1', store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(LS + k)); localStorage.setItem(LS + k, JSON.stringify(v)); } catch { return null; } };
+let log = (store('log') || []).filter(s => s && s.id), db = null, base = '', saved = false;
+const set = { n: 8, voice: true, off: [], ...(store('set') || {}) };
+const byTime = () => log.sort((a, b) => a.at - b.at);
+const push = async s => { try { await db.doc(base + '/' + s.id).set(s); return true; } catch { return false; } };
+let sent = new Set();
+const connect = async () => {
+  if (!window.claude?.use) return;
+  try {
+    const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!d || !u) return;
+    const id = await u.id(); if (!id) return; db = d; base = 'data/users/' + id;
+    db.collection(base).onSnapshot(async snap => {
+      const have = new Set(log.map(s => s.id)); let add = 0;
+      snap.docs.forEach(x => { const s = x.data(); if (s?.id && Array.isArray(s.r)) { sent.add(s.id); if (!have.has(s.id)) { log.push(s); add++; } } });
+      if (add) { byTime(); store('log', log); if (['hello', 'home', 'sub', 'album', 'par'].includes(S.v)) draw(); }
+      if (snap.metadata?.fromCache) return;
+      saved = true;
+      for (const s of [...log]) if (!sent.has(s.id)) { sent.add(s.id); if (!await push(s)) { sent.delete(s.id); break; } }
+    }, () => { saved = false; });
+  } catch { db = null; }
+};
+
+/* ── 声 ── 端末の音声を優先し、なければ Claude の音声 */
+let tts = null, voices = [];
+const synth = window.speechSynthesis, loadV = () => { voices = synth?.getVoices() || []; }; loadV(); synth?.addEventListener?.('voiceschanged', loadV);
+const voice = en => voices.find(v => v.lang.replace('_', '-').startsWith(en ? 'en-US' : 'ja')) || voices.find(v => v.lang.startsWith(en ? 'en' : 'ja'));
+const canSay = en => !!(voice(en) || tts);
+const hush = () => { try { synth?.cancel(); tts?.stop(); } catch {} };
+const say = (t, en) => { if (!t) return; hush(); const v = voice(en); if (v) { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = en ? .8 : .9; synth.speak(u); } else tts?.speak(t, { language: en ? 'en' : 'ja', rate: .85 }).catch(() => {}); };
+let ac; const chime = good => { if (!set.voice) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); (good ? [660, 880] : [330]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); }); } catch {} };
+
+/* ── 記録から わかること ── */
+const subs = () => C.subjects.filter(s => !set.off.includes(s.id));
+const open = () => C.lessons.filter(l => !(l.since > day()) && !set.off.includes(l.sub));
+const rate = s => s.r.length ? s.r.filter(x => x.ok).length / s.r.length : 0;
+const best = (id, before = Infinity) => log.reduce((m, s) => s.l === id && s.at < before ? Math.max(m, rate(s)) : m, -1);
+const misses = () => { const m = new Map(); for (const s of log) for (const x of s.r) { const id = x.l + '|' + x.k; if (x.ok) m.delete(id); else m.set(id, x); } return [...m.values()].filter(x => item(x.l, x.k) && !set.off.includes(LES.get(x.l).sub)); };
+const plan = () => { // きょうの3つ: こくご・さんすう と、日替わりで えいご／せいかつ など
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dn = Math.round(t0 / 864e5), en = subs().map(s => s.id);
+  const rest = en.filter(s => s !== 'koku' && s !== 'san'), pick = ['koku', 'san'].filter(s => en.includes(s));
+  for (let i = 0; pick.length < 3 && i < rest.length; i++) pick.push(rest[(dn + i) % rest.length]);
+  return pick.map(sub => { const ls = open().filter(l => l.sub === sub).sort((a, b) => a.term - b.term); const last = id => log.reduce((m, s) => s.l === id && s.at < t0 ? Math.max(m, s.at) : m, 0); return ls.find(l => best(l.id, +t0) < .8) || [...ls].sort((a, b) => last(a.id) - last(b.id))[0]; }).filter(Boolean);
+};
+const doneToday = id => log.some(s => s.l === id && day(s.at) === day());
+
+/* ── ココたち ── 子どもが選んだ1人が相棒（set.pal）。声かけ・問題中・おわりの画面に出る */
+const CH = window.CHARS, CAST = Object.keys(CH);
+const lead = () => CH[set.pal] ? set.pal : 'coco';
+const back = n => { const t = new Date(); t.setDate(t.getDate() - n); return day(t); };
+const streak = () => { const s = new Set(log.map(x => day(x.at))); let n = 0; while (s.has(back(n + 1))) n++; return n; }; // きのうまで続いた日数
+const TALK = {
+  coco: ['きょうも べんきょうしに きて、えらいね！', 'ゆっくりで いいよ。いっしょに やろうね。'],
+  luna: ['きょうも ひらいて くれたんだね。えらい！', 'きょうは なにが できるように なるかな？'],
+  berry: ['きょうも きたね！ すごい、えらいね！', 'げんきに はじめよう！'],
+};
+const hello = () => { const id = lead(), h = new Date().getHours(), hi = h < 4 ? 'こんばんは！' : h < 11 ? 'おはよう！' : h < 18 ? 'こんにちは！' : 'こんばんは！', n = streak(), [a, b] = TALK[id];
+  if (!log.length) return [`${hi} ${CH[id].name}だよ。`, 'きょうから いっしょに べんきょう しようね。'];
+  if (n >= 2) return [`${hi} ${n + 1}にち つづけて きたね。えらい！`, b];
+  if (n === 1) return [`${hi} きのうも がんばったね。`, a];
+  if (!log.some(s => day(s.at) >= back(3))) return [`${hi} また あえて うれしいな。`, a];
+  return [`${hi} ${a}`, b]; };
+const cheer = (ok, n) => { const t = plan(), all = t.length && t.every(l => doneToday(l.id)); return all ? 'きょうの じかんわり、ぜんぶ できたね！ すごい！' : ok === n ? 'わあ、ぜんぶ せいかいだ！' : ok >= n / 2 ? 'さいごまで がんばったね。えらいよ！' : 'むずかしいのに よく がんばったね。なおしも やって みよう。'; };
+
+/* ── 出題 ── それぞれ {ask, say, en, type, opts, a, why} を返す */
+const others = (l, it, n, f = x => x.k) => some([...new Set(l.items.map(f))].filter(x => x !== f(it)), n);
+const pickQ = (a, x, more) => ({ type: 'pick', a, opts: more?.fixed || shuffle([a, ...x]), ...more });
+const h2 = t => `<h2>${esc(t)}</h2>`;
+const near = (n, lo, hi) => { const s = new Set(); for (const d of shuffle([-1, 1, 2, -2, 10, -10])) if (n + d >= lo && n + d <= hi) s.add(n + d); return [...s].slice(0, 3); };
+const KINDS = {
+  trace: (l, i) => ({ type: 'trace', say: i.say || i.word || i.k, en: i.en }),
+  pick: (l, i) => pickQ(i.a, i.x, { fixed: i.fixed, why: i.why, say: i.say || (i.text ? i.text + '。' : '') + i.q.replace(/□/g, '、なに、'), en: i.en,
+    ask: (i.text ? `<p class="text k${i.text.length > 90 ? ' long' : ''}">${esc(i.text)}</p>` : '') + (i.pic ? `<div class="art">${art(i.pic)}</div>` : '') + (i.q.includes('□') ? `<p class="blank k">${esc(i.q)}</p>` + h2('□に はいるのは？') : i.en ? `<p class="blank en">${esc(i.q)}</p>` + h2('どんな いみ？') : h2(i.q)) }),
+  first: (l, i) => pickQ(i.k[0], some([...'あいうえおかきくけこさしすせそたちつてとなにのはひふへほまみむもやゆよらりれ'].filter(c => c !== i.k[0]), 2), { ask: `<div class="art">${art(i.pic)}</div>` + h2('はじめの おとは どれ？'), say: i.k + '。はじめの おとは どれ？', why: `「${i.k}」の はじめは「${i.k[0]}」。` }),
+  spell: (l, i) => ({ type: 'spell', a: [...i.k], opts: shuffle([...i.k, ...some([...'あきしつなのまもらろへほ'].filter(c => !i.k.includes(c)), 6 - i.k.length)]), ask: `<div class="art">${art(i.pic)}</div>` + h2('もじを ならべて ことばを つくろう'), say: i.k, why: `「${i.k}」だよ。` }),
+  order: (l, i) => ({ type: 'order', a: i.a, opts: shuffle(i.a), ask: h2(i.q), say: i.q, why: i.why }),
+  yomi: (l, i) => pickQ(i.y, others(l, i, 2, x => x.y), { ask: `<p class="expr k">${esc(i.w)}</p>` + h2('なんと よむ？'), say: 'なんと よむ かな？', why: `「${i.w}」は「${i.y}」と よむよ。` }),
+  count: (l, i) => ({ type: 'num', a: i.n, ask: h2('いくつ あるかな？') + `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,78px));gap:12px;justify-content:center;width:100%">${`<div>${art(i.pic)}</div>`.repeat(i.n)}</div>`, say: 'いくつ あるかな？', why: '1こずつ ゆびで さわって かぞえよう。' + beads('a'.repeat(i.n)) }),
+  nth: (l, i) => { const row = some(['dog-face', 'cat-face', 'rabbit-face', 'bear', 'panda', 'frog'], 5), a = row[i.left ? i.n - 1 : 5 - i.n], q = `${i.left ? 'ひだり' : 'みぎ'}から ${i.n}ばんめは だれ？`; return pickQ({ pic: a }, some(row.filter(x => x !== a), 3).map(pic => ({ pic })), { ask: `<div style="display:grid;grid-template-columns:auto repeat(5,minmax(0,84px)) auto;gap:10px;align-items:center"><b>ひだり</b>${row.map(x => `<div>${art(x)}</div>`).join('')}<b>みぎ</b></div>` + h2(q), say: q, why: `${i.left ? 'ひだり' : 'みぎ'}の はしを 1ばんめと して、じゅんに かぞえよう。` }); },
+  split: (l, i) => ({ type: 'num', a: i.t - i.a, ask: h2(`${i.t}は ${i.a}と いくつ？`) + `<p class="expr k">${i.a} と <u>?</u></p>`, say: `${i.t}は、${i.a}と いくつ？`, why: `あおが ${i.a}こ。オレンジの かずを かぞえよう。` + beads('a'.repeat(i.a) + 'b'.repeat(i.t - i.a)) }),
+  calc: (l, i) => { const { a, b, op } = i, v = op === '+' ? a + b : a - b; let why; if (op === '+') why = a < 10 && b < 10 && v > 10 ? `${b}を ${10 - a}と ${v - 10}に わける。${a}に ${10 - a}を たして 10。10と ${v - 10}で いくつ？` + beads('a'.repeat(a) + 'b'.repeat(b)) : `あおと オレンジ、あわせて いくつ？` + (v ? beads('a'.repeat(a) + 'b'.repeat(b)) : ''); else why = a > 10 ? `${a}は 10と ${a - 10}。10から ${b}を ひいて ${10 - b}。${10 - b}と ${a - 10}で いくつ？` + beads('a'.repeat(10 - b) + 'x'.repeat(b) + 'b'.repeat(a - 10)) : `${a}こから ${b}こ とると、のこりは いくつ？` + beads('a'.repeat(v) + 'x'.repeat(b)); return { type: 'num', a: v, ask: `<p class="expr k">${a} ${op === '+' ? '＋' : '−'} ${b} ＝ <u>?</u></p>`, say: `${a} ${op === '+' ? 'たす' : 'ひく'} ${b} は？`, why }; },
+  expr: (l, i) => { const v = i.v, t = v.reduce((s, x) => s + x, 0), s = v.map((x, j) => (j ? (x < 0 ? ' − ' : ' ＋ ') : '') + Math.abs(x)).join(''); return { type: 'num', a: t, ask: `<p class="expr s k">${s} ＝ <u>?</u></p>`, say: v.map((x, j) => (j ? (x < 0 ? 'ひく' : 'たす') : '') + Math.abs(x)).join(' ') + ' は？', why: v.length > 2 ? `まえから じゅんに。さいしょは ${v[0]} ${v[1] < 0 ? '−' : '＋'} ${Math.abs(v[1])} で ${v[0] + v[1]}。` : v.every(x => x % 10 === 0) ? `10の まとまりで かんがえよう。10が ${v[0] / 10}こ ${v[1] < 0 ? 'から' : 'と'} ${Math.abs(v[1]) / 10}こ。` : `10の まとまりは そのまま。一のくらいを けいさんしよう。` }; },
+  tens: (l, i) => ({ type: 'num', a: i.n, ask: h2('いくつ あるかな？') + tens(i.n), say: 'いくつ あるかな？ ながい ぼうは 10だよ。', why: `ながい ぼうは 1ぽんで 10。10が ${Math.floor(i.n / 10)}こ と、1が ${i.n % 10}こ。` }),
+  clock: (l, i) => { const f = (h, m) => `${h}じ${m === 30 ? 'はん' : m ? m + 'ふん' : ''}`, a = f(i.h, i.m), n = i.h % 12 + 1, pv = (i.h + 10) % 12 + 1; const x = l.id === 'clock-1' ? [f(n, i.m), f(i.h, i.m ? 0 : 30), f(pv, i.m)] : [f(n, i.m), f(i.h, (i.m + 10) % 60 || 5), f(i.h, (i.m + 55) % 60 || 10)]; return pickQ(a, [...new Set(x)].filter(y => y !== a), { ask: clock(i.h, i.m) + h2(l.id === 'clock-1' ? 'なんじ？' : 'なんじ なんぷん？'), say: 'とけいを よもう。なんじ かな？', why: i.m ? `みじかい はりは ${i.h}と ${n}の あいだだから ${i.h}じ。ながい はりは ${i.m / 5}の ところで ${i.m === 30 ? 'はん' : i.m + 'ふん'}。` : `みじかい はりが ${i.h}、ながい はりが 12。` }); },
+  story: (l, i) => { const [a, b] = i.e.split(/[+-]/).map(Number), op = i.e.includes('+') ? '+' : '-'; return { type: 'num', a: op === '+' ? a + b : a - b, unit: i.unit, ask: `<div class="art" style="height:min(110px,16vh)">${art(i.pic)}</div><p class="text k">${esc(i.q)}</p><p class="expr s k"><u>?</u> ${i.unit}</p>`, say: i.q, why: `しきは ${a} ${op === '+' ? '＋' : '−'} ${b}。${i.why || (op === '+' ? 'あわせる ときは たしざん。' : 'のこりや ちがいは ひきざん。')}` }; },
+  word: (l, i) => { const f = x => x.pic ? { pic: x.pic } : { txt: x.txt }, w = `「${i.k}」は「${i.ja}」だよ。`; if (Math.random() < .6) return pickQ(f(i), some(l.items.filter(x => x !== i), 3).map(f), { ask: `<p class="expr s en">${i.k}</p>` + h2('どれ かな？'), say: i.k, en: true, why: w }); return pickQ({ en: i.k }, others(l, i, 2).map(en => ({ en })), { ask: (i.pic ? `<div class="art">${art(i.pic)}</div>` : `<p class="expr k">${i.txt}</p>`) + h2('えいごで どれ？'), say: i.k, en: true, mute: true, why: w }); },
+  letter: (l, i) => { const lo = i.k.toLowerCase(), hear = canSay(true) && Math.random() < .5; return hear ? pickQ({ en: i.k }, others(l, i, 3).map(en => ({ en })), { ask: h2('きこえた もじは どれ？') + `<button class="sp" data-say aria-label="もういちど きく">${I.say}</button>`, say: i.k, en: true, why: `「${i.k}」だよ。` }) : pickQ({ en: lo }, others(l, i, 3, x => x.k.toLowerCase()).map(en => ({ en })), { ask: `<p class="expr en">${i.k}</p>` + h2('こもじは どれ？'), say: i.k, en: true, why: `「${i.k}」の こもじは「${lo}」。` }); },
+};
+
+/* ── 画面 ── */
+const S = { v: 'home' }; let Q = null, timer = 0;
+const go = (v, more) => { hush(); clearTimeout(timer); Object.assign(S, { v }, more); draw(); scrollTo(0, 0); app.querySelector('h1,h2')?.setAttribute('tabindex', '-1'); };
+const draw = () => VIEW[S.v]();
+const start = (keys, l) => go('run', { run: { l: l || null, keys, i: 0, r: [], t: Date.now() } });
+const startLesson = id => { const l = LES.get(id); let its = l.items; if (!l.keep) { const seen = new Map(), bad = new Set(misses().filter(x => x.l === id).map(x => x.k)); log.forEach(s => s.r.forEach(x => x.l === id && seen.set(x.k, (seen.get(x.k) || 0) + 1))); its = shuffle(its).sort((a, b) => bad.has(b.k) - bad.has(a.k) || (seen.get(a.k) || 0) - (seen.get(b.k) || 0)).slice(0, set.n); its = shuffle(its); } start(its.map(i => ({ l: id, k: i.k })), id); };
+const bar = (t, sub, back, extra = '') => `<header class="top g" ${sub ? `data-s="${sub}"` : ''}><button class="ic" id="back" aria-label="もどる">${back || I.home}</button><h1>${t}</h1>${extra}</header>`;
+const mark = l => { const b = best(l.id); return b < 0 ? '' : b >= .8 ? hana.replace('hana', 'mark') : `<svg class="mark" viewBox="0 0 60 60" role="img" aria-label="やった"><circle cx="30" cy="30" r="19" fill="none" stroke="#d8352f" stroke-width="4"/></svg>`; };
+const VIEW = {
+  hello() {
+    const pick = c => { set.pal = c; store('set', set); draw(); const [a, b] = hello(); if (set.voice) say(a + b); };
+    if (!CH[set.pal]) { // はじめての日: 相棒をえらぶ
+      app.innerHTML = `<section class="hello"><div class="talk"><h1>だれと いっしょに べんきょう する？</h1><p>あいぼうを ひとり えらんでね。</p></div><div class="cast">${CAST.map(c => `<button class="star pick" data-pal="${c}">${CH[c].normal}</button>`).join('')}</div><div class="floor names">${CAST.map(c => `<button class="big" data-pal="${c}">${CH[c].name}</button>`).join('')}</div></section>`;
+      return all('[data-pal]').forEach(b => b.onclick = () => pick(b.dataset.pal));
+    }
+    const id = lead(), [a, b] = hello(), o = CAST.filter(c => c !== id), pal = c => `<button class="pal" data-pal="${c}" aria-label="${CH[c].name}を あいぼうに する">${CH[c].normal}</button>`;
+    app.innerHTML = `<section class="hello"><div class="talk"><h1>${a}</h1><p>${b}</p></div><div class="cast">${pal(o[0])}<button class="star" data-say aria-label="${CH[id].name}の こえを きく">${CH[id].happy}</button>${pal(o[1])}</div><div class="floor"><button class="big go" id="begin">はじめる</button></div></section>`;
+    all('[data-pal]').forEach(b => b.onclick = () => pick(b.dataset.pal)); el('.star').onclick = () => say(a + b); el('#begin').onclick = () => { store('hi', day()); go('home'); };
+  },
+  home() {
+    const d = new Date(), t = plan(), left = t.filter(l => !doneToday(l.id)).length, m = misses().length, ss = subs();
+    app.innerHTML = `<section class="board g"><div><h1 class="k">きょうの じかんわり</h1><p class="sub">${!t.length ? 'ノートを えらんでね。' : left ? `あと ${left}つ。すきな ものから はじめよう。` : 'ぜんぶ できたね。よく がんばりました。'}</p></div>
+<p class="date k"><span><b>${d.getMonth() + 1}</b>がつ<b>${d.getDate()}</b>にち</span><span>${['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど'][d.getDay()]}ようび</span></p>
+<button class="buddy" aria-label="${CH[lead()].name}と はなす">${CH[lead()][left ? 'normal' : 'happy']}</button>
+<div class="today">${t.map((l, i) => `<button class="card" data-s="${l.sub}" data-l="${l.id}"><b>${i + 1}　${SUB.get(l.sub).name}</b><span class="k">${esc(l.title)}</span><em>${l.keep ? l.items.length : Math.min(set.n, l.items.length)}もん</em>${doneToday(l.id) ? hana : `<i class="art">${art(SUB.get(l.sub).pic)}</i>`}</button>`).join('')}</div></section>
+<section class="desk g"><div class="notes" style="--n:${ss.length}">${ss.map(s => { const ls = open().filter(l => l.sub === s.id); return `<button class="note" data-s="${s.id}" data-sub="${s.id}"><strong class="k">${s.name}</strong><small>${ls.filter(l => best(l.id) >= .8).length} / ${ls.length}</small></button>`; }).join('')}</div>
+<div class="tray"><button class="big" id="redo" ${m ? '' : 'disabled'}>${I.pen}なおし ${m}もん</button><button class="big" id="album">${I.seal}シールちょう ${log.length}まい</button><button class="big" id="par">${I.chart}おうちのかたへ</button></div></section>`;
+    all('[data-l]').forEach(b => b.onclick = () => startLesson(b.dataset.l)); all('[data-sub]').forEach(b => b.onclick = () => go('sub', { sub: b.dataset.sub }));
+    el('.buddy').onclick = () => go('hello');
+    el('#redo').onclick = () => start(some(misses(), 8).map(({ l, k }) => ({ l, k }))); el('#album').onclick = () => go('album'); el('#par').onclick = () => go('par');
+  },
+  sub() {
+    const ls = open().filter(l => l.sub === S.sub), ago = day(Date.now() - 30 * 864e5);
+    app.innerHTML = bar(SUB.get(S.sub).name, S.sub) + `<section class="sheet g" data-s="${S.sub}">${TERM.map((t, i) => { const x = ls.filter(l => l.term === i); return x.length ? `<h2>${t}</h2><div class="list">${x.map(l => `<button class="les k" data-l="${l.id}">${l.since > ago ? '<span class="new">あたらしい</span>' : ''}${esc(l.title)}${mark(l)}</button>`).join('')}</div>` : ''; }).join('')}</section>`;
+    el('#back').onclick = () => go('home'); all('[data-l]').forEach(b => b.onclick = () => startLesson(b.dataset.l));
+  },
+  run() {
+    const R = S.run, x = R.keys[R.i], l = LES.get(x.l), it = item(x.l, x.k); Q = { ...KINDS[l.kind](l, it), it, l, tries: 0, over: false };
+    app.innerHTML = `<div class="run" data-s="${l.sub}"><header class="top g"><button class="ic" id="back" aria-label="やめる">${I.x}</button><div class="dots" role="img" aria-label="${R.keys.length}もんちゅう ${R.i + 1}もんめ">${R.keys.map((_, i) => `<i class="${i < R.i ? 'd' : i === R.i ? 'n' : ''}"></i>`).join('')}</div>${canSay(Q.en) ? `<button class="ic" data-say aria-label="よみあげる">${I.say}</button>` : ''}</header><div id="body" style="display:contents"></div><footer class="foot g"><span id="face">${CH[lead()].normal}</span><p id="msg"></p><button class="big go" id="next" hidden>つぎへ</button></footer></div>`;
+    const quit = el('#back'); quit.onclick = () => { if (quit.dataset.sure || !R.r.length) return go('home'); quit.dataset.sure = 1; msg('やめる ときは、もういちど ×を おしてね。'); setTimeout(() => delete quit.dataset.sure, 4000); };
+    el('#next').onclick = next; BODY[Q.type](); all('[data-say]').forEach(b => b.onclick = () => say(Q.say, Q.en));
+    const pv = R.i && item(R.keys[R.i - 1].l, R.keys[R.i - 1].k); // 同じお話の2問目からは問いだけ読む
+    if (set.voice && !Q.mute) say(it.text && pv?.text === it.text ? it.q : Q.say, Q.en);
+  },
+  end() {
+    const R = S.done, ok = R.r.filter(x => x.ok).length, n = R.r.length, sub = LES.get(R.r[0].l).sub, st = C.stickers[(log.length - 1) % C.stickers.length], m = misses().length;
+    app.innerHTML = `<section class="end g" data-s="${sub}">${hana}<div><h1>${ok === n ? 'ぜんぶ できた！' : 'よく がんばりました'}</h1><p>${n}もんの うち ${ok}もん、1かいで できたよ。</p><div class="say"><span>${CH[lead()].happy}</span><p>${cheer(ok, n)}</p></div><div class="got"><span class="art">${art(st)}</span><span>シールを 1まい もらったよ。</span></div><div class="row"><button class="big go" id="h">じかんわりに もどる</button>${m && ok < n ? '<button class="big" id="r">まちがいを なおす</button>' : ''}</div></div></section>`;
+    el('#h').onclick = () => go('home'); if (el('#r')) el('#r').onclick = () => start(some(misses(), 8).map(({ l, k }) => ({ l, k })));
+  },
+  album() {
+    const n = C.stickers.length, pg = Math.floor(Math.max(0, log.length - 1) / n), have = log.length - pg * n;
+    app.innerHTML = bar(`シールちょう　${log.length}まい`, 'ei') + `<section class="sheet g" data-s="ei"><h2>がくしゅうを 1つ おえると、シールが 1まい ふえるよ。</h2><div class="album">${C.stickers.map((s, i) => i < have ? `<div class="f">${art(s)}</div>` : '<div></div>').join('')}</div></section>`;
+    el('#back').onclick = () => go('home');
+  },
+  par() {
+    const days = [...Array(7)].map((_, i) => { const t = new Date(); t.setDate(t.getDate() - 6 + i); return t; }), mins = days.map(d => Math.round(log.filter(s => day(s.at) === day(d)).reduce((a, s) => a + s.sec, 0) / 60)), top = Math.max(10, ...mins), ms = misses(), g = new Map(); ms.forEach(x => g.set(x.l, [...(g.get(x.l) || []), x.k]));
+    app.innerHTML = bar('おうちのかたへ', 'san') + `<section class="par g"><h2>この1週間の学習時間</h2><div class="week">${days.map((d, i) => `<div>${mins[i]}分<i style="height:${mins[i] / top * 70}%"></i>${d.getMonth() + 1}/${d.getDate()}</div>`).join('')}</div>
+<h2>教科ごとの進み具合</h2><p>1回でできた問題が8割以上の回があると「できた」に数えます。</p><div class="prog">${C.subjects.map(s => { const ls = C.lessons.filter(l => l.sub === s.id && !(l.since > day())), k = ls.filter(l => best(l.id) >= .8).length; return `<div data-s="${s.id}"><b>${s.ja}</b><span class="bar"><i style="width:${k / ls.length * 100}%"></i></span><span>${k} / ${ls.length}</span></div>`; }).join('')}</div>
+<h2>にがてな問題</h2>${g.size ? `<ul>${[...g].slice(0, 12).map(([id, ks]) => `<li>${SUB.get(LES.get(id).sub).ja}「${esc(LES.get(id).goal)}」… ${ks.length}問${['trace', 'calc', 'expr', 'yomi', 'word', 'letter'].includes(LES.get(id).kind) ? `（${ks.slice(0, 6).map(k => esc(LES.get(id).kind === 'expr' ? k.split(',').map((v, i) => i && v > 0 ? '+' + v : v).join('') : k)).join('、')}）` : ''}</li>`).join('')}</ul>` : '<p>今のところありません。間違えた問題は、正解するまでここと「なおし」に残ります。</p>'}
+<h2>設定</h2><div class="set"><label>1回の問題数<select id="sn">${[5, 8, 10].map(n => `<option ${n === set.n ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>問題の読み上げと効果音<input type="checkbox" id="sv" ${set.voice ? 'checked' : ''}></label>${C.subjects.map(s => `<label>${s.ja}を表示する<input type="checkbox" data-off="${s.id}" ${set.off.includes(s.id) ? '' : 'checked'}></label>`).join('')}</div>
+<h2>教材の内容</h2><p>学期は学校で習う時期のめやすです。教科書や学校によって順番が変わります。</p><ul>${TERMJ.map((t, i) => `<li><b>${t}</b>　${C.subjects.map(s => { const x = C.lessons.filter(l => l.sub === s.id && l.term === i && !(l.since > day())); return x.length ? `${s.ja}${x.length}` : ''; }).filter(Boolean).join('、')}</li>`).join('')}</ul>
+<h2>記録と出典</h2><p>${saved ? '学習の記録は、開いている人のアカウントに保存されています。同じアカウントなら別のタブレットでも続きから使えます。' : '学習の記録は、いまはこの端末のブラウザに保存しています。'}</p><p class="fine">教材の更新日 ${C.updated}。書き順は <a href="https://kanjivg.tagaini.net">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0）、絵は Fluent Emoji（© Microsoft、MIT）を使っています。</p></section>`;
+    el('#back').onclick = () => go('home'); const keep = () => store('set', set); el('#sn').onchange = e => { set.n = +e.target.value; keep(); }; el('#sv').onchange = e => { set.voice = e.target.checked; keep(); };
+    all('[data-off]').forEach(b => b.onchange = () => { const off = C.subjects.map(s => s.id).filter(id => !el(`[data-off=${id}]`).checked); if (off.length === C.subjects.length) { b.checked = true; return; } set.off = off; keep(); });
+  },
+};
+const msg = (t, red) => { const m = el('#msg'); m.innerHTML = t; m.className = red ? 'r' : ''; if (t) { const f = el('#face'); f.innerHTML = CH[lead()][red ? 'happy' : 'normal']; f.className = ''; void f.offsetWidth; f.className = red ? 'joy' : 'nod'; } live.textContent = m.textContent; };
+const next = () => { clearTimeout(timer); const R = S.run; R.i++; if (R.i < R.keys.length) return go('run'); const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), l: R.l || 'redo', at: Date.now(), sec: Math.min(3600, Math.round((Date.now() - R.t) / 1000)), r: R.r }; log.push(s); store('log', log); if (db) { sent.add(s.id); push(s).then(ok => { if (!ok) sent.delete(s.id); }); } go('end', { done: s, run: null }); };
+const finish = ok => { Q.over = true; const x = S.run.keys[S.run.i]; S.run.r.push({ l: x.l, k: x.k, ok }); el('#next').hidden = false; };
+const good = () => { chime(true); const ok = !Q.tries; finish(ok); msg(ok ? 'せいかい！' : 'できたね！', true); if (Q.en && Q.type === 'pick' && Q.mute) say(Q.say, true); timer = setTimeout(next, Q.en && Q.mute ? 1900 : 1500); };
+/* 1回目のまちがいは ヒントを出して もういちど。2回目は こたえを見せる */
+const bad = reveal => { chime(false); Q.tries++; const talk = Q.it.text || Q.l.kind === 'story'; if (!talk && !el('.hint')) el('.ask').insertAdjacentHTML('beforeend', `<div class="hint">${Q.why}</div>`); if (!talk) el('.ask').scrollTop = 1e4; if (Q.tries < 2) msg(['pick'].includes(Q.type) && Q.opts.length === 2 ? 'おしい！ よく みて みよう。' : 'おしい！ もういちど やって みよう。'); else { reveal(); finish(false); msg('こたえを みて おぼえよう。'); }
+  if (talk) { msg((Q.tries < 2 ? 'おしい！ ' : 'こたえを みよう。') + Q.why); el('#msg').className = 'why'; } }; // 長い文の問題は、文が隠れないように相棒がヒントを話す
+const BODY = {
+  pick() {
+    const short = Q.opts.every(o => typeof o === 'string' ? o.length < 4 : o.txt || o.en?.length === 1);
+    el('#body').outerHTML = `<div class="q g ${Q.it.text ? 'rd' : ''}"><div class="ask">${Q.ask}</div><div class="ans ${Q.opts.length === 4 ? 'two' : ''}">${Q.opts.map((o, i) => `<button class="ch ${short ? 'short' : ''}" data-i="${i}">${face(o)}</button>`).join('')}</div></div>`;
+    const right = Q.opts.findIndex(o => o === Q.a || JSON.stringify(o) === JSON.stringify(Q.a)), show = () => { const b = el(`[data-i="${right}"]`); b.classList.add('yes'); b.insertAdjacentHTML('beforeend', MARU); };
+    all('.ch').forEach(b => b.onclick = () => { if (Q.over || b.classList.contains('no')) return; if (+b.dataset.i === right) { show(); good(); } else { b.classList.add('no'); bad(show); } });
+  },
+  num() {
+    el('#body').outerHTML = `<div class="q g"><div class="ask">${Q.ask}${Q.ask.includes('<u>') ? '' : '<p class="expr s k"><u>?</u></p>'}</div><div class="ans"><div class="pad k">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="w" data-n="c">けす</button><button data-n="0">0</button><button class="w ok" data-n="ok">こたえる</button></div></div></div>`;
+    let v = ''; const u = el('.ask u'), put = () => { u.textContent = v || '?'; };
+    const hit = n => { if (Q.over) return; if (n === 'c') v = ''; else if (n === 'ok') { if (!v) return msg('すうじを いれてね。'); if (+v === Q.a) { u.style.position = 'relative'; put(); u.insertAdjacentHTML('beforeend', MARU); return good(); } v = ''; put(); return bad(() => { v = String(Q.a); put(); }); } else if (v.length < 3) v = v === '0' ? n : v + n; put(); };
+    all('.pad button').forEach(b => b.onclick = () => hit(b.dataset.n)); Q.key = hit;
+  },
+  seq(slots, tiles, fill) {
+    el('#body').outerHTML = `<div class="q g"><div class="ask">${Q.ask}${slots}</div><div class="ans">${tiles}<button class="big" id="undo">ひとつ もどす</button></div></div>`;
+    let got = []; const paint = () => { all('[data-slot]').forEach((s, i) => { s.classList.toggle('f', i < got.length); fill(s, i < got.length ? Q.opts[got[i]] : '', i); }); all('.ch').forEach((b, i) => { b.disabled = got.includes(i); b.classList.toggle('no', b.disabled); }); };
+    el('#undo').onclick = () => { if (!Q.over) { got.pop(); paint(); } };
+    all('.ch').forEach((b, i) => b.onclick = () => { if (Q.over || got.length >= Q.a.length) return; got.push(i); paint(); if (got.length < Q.a.length) return; if (got.every((g, j) => Q.opts[g] === Q.a[j])) return good(); setTimeout(() => { if (Q.over) return; bad(() => all('[data-slot]').forEach((s, i) => { s.classList.add('f'); fill(s, Q.a[i], i); })); if (!Q.over) { got = []; paint(); } }, 500); }); paint();
+  },
+  spell() { BODY.seq(`<div class="slots k">${Q.a.map(() => '<span data-slot></span>').join('')}</div>`, `<div class="tiles">${Q.opts.map(o => `<button class="ch short k">${o}</button>`).join('')}</div>`, (s, t) => { s.textContent = t; }); },
+  order() { BODY.seq(`<ol class="line">${Q.a.map(() => '<li data-slot></li>').join('')}</ol>`, Q.opts.map(o => `<button class="ch k">${esc(o)}</button>`).join(''), (s, t, i) => { s.innerHTML = `<b>${i + 1}</b>${esc(t)}`; }); },
+  /* なぞりがき: 1画ずつ、始点・向き・形を見本の線と比べる。1回目は見本つき、2回目は見本なし */
+  trace() {
+    const it = Q.it, st = K[it.k], NS = 'http://www.w3.org/2000/svg';
+    el('#body').outerHTML = `<div class="write g"><div class="word k">${it.pic ? `<div class="art">${art(it.pic)}</div>` : ''}<p class="${it.en ? 'en' : ''}">${esc(it.word || '')}</p></div><svg class="masu" viewBox="0 0 109 109" role="img" aria-label="「${esc(it.k)}」を かく ところ"><path class="grid" d="M54.500 0V109M0 54.500H109"/><g id="gd"></g><g id="dn"></g><g id="ng"></g></svg><div class="side"><p class="step"></p><button class="big" id="demo">おてほん</button><button class="big" id="redo">かきなおす</button></div></div>`;
+    const svg = el('.masu'), gd = el('#gd'), dn = el('#dn'), ng = el('#ng'); let step = 0, n = 0, miss = 0, here = 0, pts = null, line, pid = null, pen = false, busy = false;
+    const probe = document.createElementNS(NS, 'path'); probe.style.display = 'none'; svg.append(probe);
+    const model = d => { probe.setAttribute('d', d); const L = probe.getTotalLength(); return Array.from({ length: 25 }, (_, i) => { const q = probe.getPointAtLength(L * i / 24); return [q.x, q.y]; }); };
+    const M = st.map(model), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const even = p => { const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + dist(p[i], p[i - 1])); const L = c[c.length - 1]; let j = 0; return { L, p: Array.from({ length: 25 }, (_, i) => { const t = L * i / 24; while (j < p.length - 2 && c[j + 1] < t) j++; const s = c[j + 1] - c[j] || 1, f = Math.min(1, (t - c[j]) / s); return [p[j][0] + (p[j + 1][0] - p[j][0]) * f, p[j][1] + (p[j + 1][1] - p[j][1]) * f]; }) }; };
+    const paint = () => {
+      const help = !step || here > 1; el('.step').textContent = step ? 'じぶんで かこう' : 'なぞって かこう';
+      gd.innerHTML = (step ? '' : st.map(d => `<path d="${d}" stroke="#d9d6df" stroke-width="7"/>`).join('')) + (help && st[n] ? `<path d="${st[n]}" stroke="var(--c)" opacity=".38" stroke-width="7"/><circle cx="${M[n][0][0]}" cy="${M[n][0][1]}" r="5" fill="var(--c)"/><text x="${M[n][0][0]}" y="${M[n][0][1] + 2.4}" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">${n + 1}</text>` + (matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : `<circle r="3" fill="#fff" stroke="var(--c)" stroke-width="1.500"><animateMotion dur="1.8s" repeatCount="indefinite" path="${st[n]}"/></circle>`) : '');
+      dn.innerHTML = st.slice(0, n).map(d => `<path d="${d}" stroke="#2b2a33" stroke-width="7"/>`).join('');
+    };
+    const at = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
+    const judge = () => {
+      const m = M[n], len = m.reduce((s, q, i) => i ? s + dist(q, m[i - 1]) : 0, 0), u = even(pts); if (pts.length < 2 || u.L < 3 && len > 6) return null;
+      const d = u.p.map((q, i) => dist(q, m[i])), mean = d.reduce((a, b) => a + b, 0) / 25, w = step ? 1.45 : 1, rev = u.p.reduce((s, q, i) => s + dist(q, m[24 - i]), 0) / 25;
+      if (mean < 11 * w && mean < rev && d[0] < 19 * w && d[24] < 21 * w && u.L > len * .5 && u.L < len * 1.8 + 50) return true;
+      if (rev < 9 && rev < mean) return 'むきが はんたいだよ。ばんごうの ところから かこう。';
+      if (st.some((_, j) => j > n && u.p.reduce((s, q, i) => s + dist(q, M[j][i]), 0) / 25 < 9)) return `${n + 1}ばんめの せんを さきに かこう。`; return 'おしい！ せんの はじまりと おわりを よく みよう。';
+    };
+    const end = () => { const r = judge(); line?.remove(); pts = null; pid = null; if (r === null) return; if (r !== true) { miss++; here++; svg.classList.remove('bad'); void svg.getBoundingClientRect(); svg.classList.add('bad'); msg(r); return paint(); } here = 0; n++; msg(''); paint(); if (n < st.length) return; chime(true); if (!step) { busy = true; msg('じょうず！ つぎは じぶんで かいて みよう。'); setTimeout(() => { if (!dn.isConnected) return; busy = false; step = 1; n = 0; paint(); }, 1100); } else { finish(miss < 4); msg('よく かけました！', true); timer = setTimeout(next, 1700); } };
+    svg.onpointerdown = e => { if (Q.over || busy || pid !== null || pen && e.pointerType === 'touch') return; e.preventDefault(); pen ||= e.pointerType === 'pen'; pid = e.pointerId; try { svg.setPointerCapture(pid); } catch {} pts = [at(e)]; line = document.createElementNS(NS, 'polyline'); line.setAttribute('stroke', 'var(--c)'); line.setAttribute('stroke-width', '6'); ng.append(line); };
+    svg.onpointermove = e => { if (e.pointerId !== pid) return; for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const q = at(c); if (dist(q, pts[pts.length - 1]) > .4) pts.push(q); } line.setAttribute('points', pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')); };
+    svg.onpointerup = e => { if (e.pointerId === pid) end(); }; svg.onpointercancel = e => { if (e.pointerId === pid) { line?.remove(); pts = null; pid = null; } };
+    el('#redo').onclick = () => { if (Q.over || busy) return; n = 0; here = 0; msg(''); paint(); };
+    el('#demo').onclick = async () => { if (Q.over || busy) return; busy = true; gd.innerHTML = ''; dn.innerHTML = ''; for (const d of st) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', 'var(--c)'); p.setAttribute('stroke-width', '7'); dn.append(p); const L = p.getTotalLength(), ms = 300 + L * 9; p.style.strokeDasharray = L; await p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'ease-in-out' }).finished.catch(() => {}); p.style.strokeDasharray = ''; await new Promise(r => setTimeout(r, 220)); if (!dn.isConnected) return; } await new Promise(r => setTimeout(r, 500)); if (!dn.isConnected) return; busy = false; paint(); };
+    paint();
+  },
+};
+addEventListener('keydown', e => { if (S.v !== 'run' || !Q) return; if (Q.over && e.key === 'Enter' && document.activeElement?.id !== 'next') return next(); if (Q.type === 'num' && !Q.over) { if (/^\d$/.test(e.key)) Q.key(e.key); else if (e.key === 'Backspace') Q.key('c'); else if (e.key === 'Enter' && document.activeElement?.closest?.('.pad') === null) Q.key('ok'); } });
+
+/* ── はじまり ── */
+const boot = d => { if (d?.v && VIEW[d.v] && (d.v !== 'run' || d.run?.keys.every(x => item(x.l, x.k)))) { Object.assign(S, d); if (S.run && S.run.r.length > S.run.i) S.run.r.length = S.run.i; } if (S.v === 'home' && store('hi') !== day()) S.v = 'hello'; draw(); connect(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.v === 'home') { if (store('hi') !== day()) S.v = 'hello'; draw(); } }); // 開いたまま日が変わったとき
+window.claude?.hot?.snapshot(() => ({ ...S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+window.claude?.use?.('tts').then(t => { tts = t; }).catch(() => {});
+}
