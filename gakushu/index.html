@@ -19,6 +19,7 @@
 <script src="js/strokes.js"></script>
 <script src="js/chars.js"></script>
 <script src="js/yomi.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/app.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('sounds')).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
 </body></html>

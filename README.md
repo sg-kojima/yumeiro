@@ -104,3 +104,4 @@ HTML / CSS / JavaScript だけで できていて、ビルドは いりません
 - `gakushu/` の なかは 書き出した もの。`gakushu/sw.js` の CACHE は 中身から 自動で きまるので、手で 直さず まるごと 書き出しなおす。
 - `sw.js`（ゆめいろ）は、ほかの アプリの キャッシュを けさないように 自分の `yumeiro-` だけ けすように した。
 - 書き順は KanjiVG（© Ulrich Apel、CC BY-SA 3.0）、絵は Fluent Emoji（© Microsoft、MIT）、文字は Klee One・Zen Maru Gothic・Andika（SIL OFL 1.1）。
+- 日本語の 読み上げは 「VOICEVOX:四国めたん」で 作った 録音（`gakushu/voice/`）。クレジット表記が ひつようなので、アプリの「おうちのかたへ」の 表示も けさない。
