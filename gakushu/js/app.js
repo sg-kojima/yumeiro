@@ -321,6 +321,9 @@ addEventListener('keydown', e => { if (S.v !== 'run' || !Q) return; if (Q.over &
 /* ── けいさんゲーム（games.js）── */
 window.GAMES?.({ C, VIEW, KINDS, S, go, el, all, say, chime, art, ico, hana, bar, some, shuffle, near, CH, lead, store, set, app, live, esc });
 
+/* ── シールで かざる（deco.js）── */
+window.DECO?.({ C, VIEW, S, go, el, all, say, chime, art, ico, bar, CH, lead, store, set, app, live, count: () => log.length });
+
 /* ── はじまり ── */
 const boot = d => { if (d?.v && VIEW[d.v] && (d.v !== 'run' || d.run?.keys.every(x => item(x.l, x.k)))) { Object.assign(S, d); if (S.run && S.run.r.length > S.run.i) S.run.r.length = S.run.i; } if (S.v === 'home' && store('hi') !== day()) S.v = 'hello'; draw(); connect(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.v === 'home') { if (store('hi') !== day()) S.v = 'hello'; draw(); } }); // 開いたまま日が変わったとき
