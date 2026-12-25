@@ -1,0 +1,25 @@
+/* ことば さがし（js/kotoba.js） */
+.gart.e{background:#d9695c}.gart.e .mj{width:17%;max-width:84px;aspect-ratio:1;height:auto;transform:none;container-type:inline-size}.gart.e .mj b{font-size:62cqw}
+.koto{background:#f8ddd0}.koto .room{--u:min((100dvh - 150px)/5.3,(100vw - 370px)/6.2,122px);gap:clamp(24px,4vw,56px)}
+.koto .tray2{background:#b9483d;box-shadow:0 0 0 12px #b9483d}.koto .tray2.bad{animation:shake .3s}
+.mj{position:absolute;left:0;top:0;width:var(--u);height:var(--u);padding:4px;pointer-events:none;transform:translate(calc(var(--x)*var(--u)),calc((var(--h) - 1 - var(--y))*var(--u)));transition:transform .34s cubic-bezier(.4,0,.6,1.2)}
+.mj b{display:grid;place-items:center;width:100%;height:100%;border-radius:18%;background:#fff6e2;box-shadow:inset 0 -.1em 0 #e2c391;font-size:calc(var(--u)*.6);line-height:1;padding-bottom:.08em;font-weight:600}
+.mj.on b{background:#ffd95e;box-shadow:inset 0 -.1em 0 #dba520}.mj.flip b{animation:flip .4s}@keyframes flip{from{transform:rotateY(90deg)}}
+.mj.hey b{animation:hey .7s ease-in-out 4}.mj.gone b{animation:gone .6s forwards;animation-delay:inherit}
+.koto .wire{z-index:2}.koto .wire polyline{stroke:#d8352f;opacity:.45}
+.koto .gq{font-size:clamp(24px,3.6vw,42px)}.koto .gq .wd{font-size:1.35em;letter-spacing:.12em;color:#ffe07a;line-height:1}
+.koto aside{width:250px;gap:12px}.odai{display:grid;gap:12px;width:100%}
+.od{background:#fff;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:14px;position:relative;min-height:104px;cursor:pointer}.od .art{width:80px;height:80px;flex:none}.od>b{font-size:32px;line-height:1.2;white-space:nowrap}
+.od b i{display:inline-block;width:20px;height:20px;border:3px solid #d9a79f;border-radius:5px;margin-right:4px}.od u{text-decoration:none;color:var(--red)}
+.od .hana{position:absolute;right:-8px;top:-10px;width:76px;height:76px}.od.ok{background:#fff3c4}
+.od.ln{min-height:80px}.od.ln .art{width:58px;height:58px}.od.nx2{background:#ffe07a}.od.nx2 u{font-size:1.5em}
+.e .od.ok>b,.siri .od>b{font-size:28px}
+.omake{text-align:center;font-size:20px;font-weight:700;min-height:30px;display:grid;justify-items:center;gap:2px}.omake b{font-size:34px;line-height:1.2}.omake strong{background:var(--red);color:#fff;border-radius:99px;padding:2px 18px;font-size:22px}
+.got2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}.got2 b{background:#fdeae3;border-radius:10px;padding:2px 12px;font-size:22px}.got2.ar b+b::before{content:"→";margin:0 8px 0 -4px;color:var(--red)}
+@media(orientation:portrait){
+.koto .room{--u:min((100dvh - 390px)/5.2,(100vw - 60px)/6.1,122px)}
+.koto aside{height:auto;flex-direction:column;width:min(100%,720px);gap:6px}.odai{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.od{flex-direction:column;gap:2px;padding:8px 4px;justify-content:center}.od .art{width:72px;height:72px}.od.ln .art{width:56px;height:56px}.omake{display:flex;align-items:center;gap:10px;min-height:44px}}
+@media(max-width:600px){.koto .gq{font-size:20px;white-space:normal}.od .art,.od.ln .art{width:46px;height:46px}.od>b,.e .od.ok>b,.siri .od>b{font-size:20px}.od b i{width:13px;height:13px;border-width:2px;margin-right:2px}.od{min-height:84px}.got2 b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.mj{transition:none}.mj.flip b{animation:none}}
+.gin .kt i{display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:#fff6e2;box-shadow:inset 0 -5px 0 #e2c391;color:var(--ink);font-size:34px;font-style:normal}
