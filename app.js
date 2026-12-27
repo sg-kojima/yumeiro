@@ -1049,6 +1049,9 @@ function screenPark(msg) {
           <button class="gamecard acorn" id="g-acorn"><span class="gc-ic">${iconSVG('acorn')}</span><span><b>どんぐり ひろい</b><small>ひろって かぞえて グラフに しよう</small></span></button>
           <button class="gamecard catch" id="g-catch"><span class="gc-ic">${iconSVG('basket')}</span><span><b>おかし キャッチ</b><small>30びょうで コインを あつめて おこづかい!</small></span></button>
           <button class="gamecard merge" id="g-merge"><span class="gc-ic mg-gc"><b>2</b><b>2</b></span><span><b>すうじ がったい</b><small>おなじ かずを くっつけて おおきく しよう</small></span></button>
+          <p class="pk-grade">3ねんせいの チャレンジ</p>
+          <button class="gamecard robo" id="g-robo"><span class="gc-ic rb-gc">${roboSVG()}</span><span><b>ふでロボの おえかき</b><small>プログラムで おてほんの かたちを かこう</small></span></button>
+          <button class="gamecard rika" id="g-rika"><span class="gc-ic rk-ic">${magnetSVG()}</span><span><b>りかの じっけんしつ</b><small>じしゃく・でんきを よそうして たしかめよう</small></span></button>
           <p class="muted center">あそぶと ${nameOf(S.partner)}が せいちょう して、おこづかい ももらえるよ</p>
         </section>
       </div>
@@ -1058,6 +1061,8 @@ function screenPark(msg) {
   $('#g-acorn').onclick = () => { sfx('tap'); startAcornGame(); };
   $('#g-catch').onclick = () => { sfx('tap'); startCatchGame(); };
   $('#g-merge').onclick = () => { sfx('tap'); startMergeGame(); };
+  $('#g-robo').onclick = () => { sfx('tap'); screenRobo(); };
+  $('#g-rika').onclick = () => { sfx('tap'); screenRika(); };
 }
 
 function parkReward(score, total) {
@@ -1598,6 +1603,7 @@ function screenSettings() {
             <tr><td>グラム</td><td>${rate('gram')}</td></tr>
             <tr><td>ごうけい</td><td>${rate('total')}</td></tr>
             <tr><td>おつり</td><td>${rate('change')}</td></tr>
+            <tr><td>りか（じしゃく・でんき）</td><td>${rate('rika')}</td></tr>
             <tr><td>とけい</td><td>${rate('clock')}</td></tr>
             <tr><td>ひょうと グラフ</td><td>${rate('graph')}</td></tr>
             <tr><td>えいご</td><td>${rate('eng')}</td></tr>
